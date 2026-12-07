@@ -14,19 +14,19 @@ describe('setupDocumentTitle', () => {
       history: createMemoryHistory(),
       routes: [
         { path: '/', component: Stub },
-        { path: '/users', component: Stub, meta: { titleKey: 'nav.users' } },
+        { path: '/activity', component: Stub, meta: { titleKey: 'nav.activity' } },
       ],
     })
     setupDocumentTitle(router)
 
     await router.push('/')
-    expect(document.title).toBe('Vue + Laravel Starter')
+    expect(document.title).toBe('LedgerHub')
 
-    await router.push('/users')
-    expect(document.title).toBe('Users · Vue + Laravel Starter')
+    await router.push('/activity')
+    expect(document.title).toBe('Activity · LedgerHub')
 
     await useLocaleStore().setLocale('ar')
     await nextTick()
-    expect(document.title).toBe('المستخدمون · قالب Vue + Laravel')
+    expect(document.title).toBe('النشاط · ليدجر هب')
   })
 })

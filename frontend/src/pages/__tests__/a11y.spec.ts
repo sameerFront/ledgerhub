@@ -1,11 +1,10 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import type { InternalAxiosRequestConfig } from 'axios'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 
 import { paginated } from '@/__tests__/fixtures/paginated'
-import { adminUser, makeUser } from '@/__tests__/fixtures/user'
+import { adminUser } from '@/__tests__/fixtures/user'
 import { axe } from '@/__tests__/helpers/axe'
 import {
   fakeAdapter,
@@ -18,18 +17,12 @@ import { appRoutes } from '@/router/modules/app'
 import { useAuthStore } from '@/stores/auth'
 import { useLocaleStore } from '@/stores/locale'
 import type { Activity } from '@/types/activity'
-import type { DashboardStats } from '@/types/dashboard'
-import { Role } from '@/types/permissions'
 
 /**
  * The signed-in pages, rendered in the real app shell (AuthenticatedLayout) so
  * landmarks, heading order and duplicate ids are checked as users get them.
  */
 
-// jsdom can't render ApexCharts.
-vi.mock('@/components/dashboard/LazyApexChart', () => ({
-  ApexChart: defineComponent({ setup: () => () => h('div') }),
-}))
 vi.mock('vue-sonner', () => ({
   toast: {
     success: vi.fn<(message: string) => void>(),
@@ -37,25 +30,6 @@ vi.mock('vue-sonner', () => ({
     error: vi.fn<(message: string) => void>(),
   },
 }))
-
-const stats: DashboardStats = {
-  total_users: 1234,
-  new_this_week: 14,
-  new_last_week: 16,
-  new_users_change: -12.5,
-  users_by_role: { admin: 2, manager: 5, user: 1227 },
-  signups_per_day: Array.from({ length: 30 }, (_, index) => ({
-    date: `2026-11-${String(index + 1).padStart(2, '0')}`,
-    count: index % 3,
-  })),
-  generated_at: '2026-12-07T10:30:00+00:00',
-}
-
-const users = [
-  adminUser(),
-  makeUser({ id: 3, name: 'سارة أحمد', email: 'sara@example.com', roles: [Role.Manager] }),
-  makeUser({ id: 4, name: 'Omar', email: 'omar@example.com', email_verified_at: null }),
-]
 
 const activities: Activity[] = [
   {
@@ -86,8 +60,6 @@ const activities: Activity[] = [
 
 function api(config: InternalAxiosRequestConfig): FakeReply {
   if (isCsrfCall(config)) return { status: 204 }
-  if (config.url === '/dashboard/stats') return { status: 200, data: { data: stats } }
-  if (config.url === '/users') return { status: 200, data: paginated(users, { total: 40 }) }
   if (config.url === '/activity') return { status: 200, data: paginated(activities, { total: 40 }) }
   return { status: 404, data: {} }
 }
@@ -113,7 +85,6 @@ beforeAll(async () => {
     [
       () => import('@/layouts/AuthenticatedLayout.vue'),
       () => import('@/pages/dashboard/DashboardPage.vue'),
-      () => import('@/pages/users/UsersPage.vue'),
       () => import('@/pages/activity/ActivityPage.vue'),
       () => import('@/pages/profile/ProfilePage.vue'),
     ].map((load) => load()),
@@ -137,18 +108,7 @@ afterEach(() => {
 describe('signed-in pages accessibility', () => {
   it('dashboard has no violations', async () => {
     await open('/')
-    expect(document.querySelector('[data-test="stat-total"]')).not.toBeNull()
-    expect(await axe(document.body)).toHaveNoViolations()
-  })
-
-  it('users has no violations, including the add-user dialog', async () => {
-    const page = await open('/users')
-    expect(page.findAll('[data-test="row"]')).toHaveLength(3)
-    expect(await axe(document.body)).toHaveNoViolations()
-
-    await page.get('[data-test="add-user"]').trigger('click')
-    await flushPromises()
-    expect(document.querySelector('[data-test="user-form-dialog"]')).not.toBeNull()
+    expect(document.querySelector('[data-test="welcome"]')).not.toBeNull()
     expect(await axe(document.body)).toHaveNoViolations()
   })
 
@@ -166,9 +126,9 @@ describe('signed-in pages accessibility', () => {
     expect(await axe(document.body)).toHaveNoViolations()
   })
 
-  it('users has no violations in Arabic (RTL)', async () => {
+  it('activity has no violations in Arabic (RTL)', async () => {
     await useLocaleStore().setLocale('ar')
-    await open('/users')
+    await open('/activity')
     expect(await axe(document.body)).toHaveNoViolations()
   })
 })

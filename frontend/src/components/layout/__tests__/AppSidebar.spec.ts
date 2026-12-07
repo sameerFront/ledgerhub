@@ -16,19 +16,19 @@ describe('AppSidebar', () => {
   it('renders the brand and a labelled link per item', async () => {
     const wrapper = await mountSidebar(false)
 
-    expect(wrapper.get('[data-test="app-brand"]').text()).toContain('Vue + Laravel Starter')
+    expect(wrapper.get('[data-test="app-brand"]').text()).toContain('LedgerHub')
     expect(wrapper.get('nav').attributes('aria-label')).toBe('Main navigation')
     expect(wrapper.findAll('nav a').map((a) => a.text())).toEqual([
       'Dashboard',
-      'Users',
       'Activity',
+      'Profile',
     ])
   })
 
   it('marks the active link with aria-current="page"', async () => {
-    const wrapper = await mountSidebar(false, '/users')
+    const wrapper = await mountSidebar(false, '/activity')
 
-    expect(wrapper.get('[data-test="nav-users"]').attributes('aria-current')).toBe('page')
+    expect(wrapper.get('[data-test="nav-activity"]').attributes('aria-current')).toBe('page')
     expect(wrapper.get('[data-test="nav-dashboard"]').attributes('aria-current')).toBeUndefined()
   })
 

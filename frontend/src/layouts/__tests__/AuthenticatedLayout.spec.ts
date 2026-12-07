@@ -19,10 +19,7 @@ async function mountLayout() {
       {
         path: '/',
         component: AuthenticatedLayout,
-        children: [
-          { path: '', component: Page, meta: { titleKey: 'nav.dashboard' } },
-          { path: 'users', component: Page, meta: { titleKey: 'nav.users' } },
-        ],
+        children: [{ path: '', component: Page, meta: { titleKey: 'nav.dashboard' } }],
       },
       { path: '/login', component: { template: '<p>login</p>' } },
     ],
@@ -59,7 +56,6 @@ describe('AuthenticatedLayout', () => {
 
     expect(wrapper.find('[data-test="nav-dashboard"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="nav-profile"]').exists()).toBe(true)
-    expect(wrapper.find('[data-test="nav-users"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="nav-activity"]').exists()).toBe(false)
   })
 
@@ -67,7 +63,7 @@ describe('AuthenticatedLayout', () => {
     useAuthStore().setUser(adminUser())
     const { wrapper } = await mountLayout()
 
-    for (const key of ['dashboard', 'users', 'activity', 'profile']) {
+    for (const key of ['dashboard', 'activity', 'profile']) {
       expect(wrapper.find(`[data-test="nav-${key}"]`).exists()).toBe(true)
     }
   })

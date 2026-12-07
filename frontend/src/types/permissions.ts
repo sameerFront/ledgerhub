@@ -4,10 +4,6 @@
  */
 export const Permission = {
   DashboardView: 'dashboard.view',
-  UsersView: 'users.view',
-  UsersCreate: 'users.create',
-  UsersUpdate: 'users.update',
-  UsersDelete: 'users.delete',
   ActivityView: 'activity.view',
 } as const
 

@@ -11,7 +11,6 @@ import dashboard from './dashboard'
 import dataTable from './dataTable'
 import password from './password'
 import profile from './profile'
-import users from './users'
 import verification from './verification'
 
 const en = {
@@ -19,7 +18,6 @@ const en = {
   password,
   verification,
   dashboard,
-  users,
   activity,
   profile,
   dataTable,
@@ -33,7 +31,7 @@ const en = {
     passwordHint: 'At least {min} characters.',
   },
   app: {
-    name: 'Vue + Laravel Starter',
+    name: 'LedgerHub',
     tagline: 'Foundation is up. Features land wave by wave.',
   },
   theme: {
@@ -66,7 +64,6 @@ const en = {
   nav: {
     label: 'Main navigation',
     dashboard: 'Dashboard',
-    users: 'Users',
     activity: 'Activity',
     profile: 'Profile',
   },

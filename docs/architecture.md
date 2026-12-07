@@ -1,6 +1,6 @@
 # Architecture
 
-This starter is a Laravel API and a Vue 3 single-page app, served from one origin and run with Docker Compose. This page explains how a request moves through the stack and why each main decision was made, including what it costs.
+LedgerHub is a multi-tenant invoicing app: a Laravel API and a Vue 3 single-page app, served from one origin and run with Docker Compose. It starts from the [vue-laravel-starter](https://github.com/sameerFront/vue-laravel-starter) template; the tenancy, money and PDF decisions are added here as they are built. This page explains how a request moves through the stack and why each main decision was made, including what it costs.
 
 ## Request flow
 
@@ -9,14 +9,14 @@ flowchart LR
     browser["Browser<br/>(Vue 3 SPA)"]
 
     subgraph docker["docker compose"]
-        nginx["nginx<br/>localhost:8080"]
+        nginx["nginx<br/>localhost:8081"]
         node["node<br/>Vite dev server"]
         app["app<br/>PHP-FPM 8.4 (Laravel)"]
         queue["queue<br/>queue:work"]
         scheduler["scheduler<br/>schedule:work"]
         mysql[("MySQL 8.4")]
         redis[("Redis<br/>sessions · cache · queue")]
-        mailpit["Mailpit<br/>SMTP + UI :8025"]
+        mailpit["Mailpit<br/>SMTP + UI :8026"]
     end
 
     browser -->|"every request"| nginx
@@ -30,7 +30,7 @@ flowchart LR
     scheduler -->|"demo:reset daily"| mysql
 ```
 
-1. **Everything goes through one nginx origin** (`http://localhost:8080`). `/api`, `/sanctum`, `/up` and `/storage` go to PHP-FPM; every other path goes to the Vite dev server, which serves the SPA and hot reload.
+1. **Everything goes through one nginx origin** (`http://localhost:8081`). `/api`, `/sanctum`, `/up` and `/storage` go to PHP-FPM; every other path goes to the Vite dev server, which serves the SPA and hot reload.
 2. **The SPA bootstraps the session.** It calls `GET /sanctum/csrf-cookie` once (the `XSRF-TOKEN` cookie), then sends JSON requests with `withCredentials` and `X-XSRF-TOKEN`. A 419 (expired CSRF token) is retried once after a new cookie; a 401 clears the auth store and the router sends the user to `/login?redirect=…`.
 3. **Laravel handles the request** in this order:
    - `statefulApi()` starts the session for SPA requests and `SetLocale` negotiates `Accept-Language` (`en`/`ar`).
@@ -43,10 +43,9 @@ flowchart LR
 
 | Path | What lives there |
 |---|---|
-| `backend/app/Actions/{Auth,Profile,Users}` | One class per use case (`CreateUser`, `UpdateAvatar`, …) |
+| `backend/app/Actions/{Auth,Profile}` | One class per use case (`RegisterUser`, `UpdateAvatar`, …) |
 | `backend/app/Http/{Controllers/Api,Requests,Resources,Middleware}` | Thin controllers, validation, JSON shape, locale/SPA middleware |
 | `backend/app/Enums` | `Role`, `Permission`, `ActivityLogName`, `AuthActivityEvent` |
-| `backend/app/Policies/UserPolicy.php` | Who may view, update or delete whom |
 | `backend/routes/api/*.php` | One route file per feature, loaded by a glob in `routes/api.php` |
 | `frontend/src/api` | The only HTTP entry point: axios instance, interceptors, typed clients |
 | `frontend/src/router/modules`, `frontend/src/locales/{en,ar}` | One module per feature, so parallel work rarely touches the same file |
@@ -65,7 +64,7 @@ flowchart LR
 
 **Trade-off:**
 - It only works for first-party clients on the same site.
-- A mobile app or third-party integration would need Sanctum API tokens, which the package supports but this starter doesn't wire up.
+- A mobile app or third-party integration would need Sanctum API tokens, which the package supports but this app doesn't wire up.
 - Requests from origins not listed in `SANCTUM_STATEFUL_DOMAINS` get no session. `EnsureStatefulRequest` turns that into a clear 400 instead of an obscure error.
 
 ### One origin through nginx
@@ -105,7 +104,7 @@ flowchart LR
 **Why:**
 - `App\Enums\Role` and `App\Enums\Permission` are the single source of truth: the seeder, the policies and the tests all use the enums, never string literals. A typo is a compile-time error, not a silent permission hole.
 - The API returns each user's permissions, so the SPA can hide what you can't do (`auth.can(...)`, route `meta.permission`). The server still enforces everything.
-- Rules that depend on the target ("only an Admin may edit an Admin", "the last Admin can't be deleted or demoted") live in `UserPolicy` and the Form Requests.
+- The global roles (Admin, Manager, User) come from the template. They are replaced by per-company roles (Owner, Accountant, Viewer) when tenancy lands.
 
 **Trade-off:**
 - Roles are fixed at build time. Adding a role means a code change and a migration of the seeded permissions, not a settings page.
@@ -115,7 +114,7 @@ flowchart LR
 
 **Why:**
 - Controllers stay thin and only translate HTTP into an Action call.
-- Each Action (`CreateUser`, `UpdateProfile`, `DeleteAvatar`, …) is a small class with one `handle()` method. It can be reused from controllers, commands and seeders, and tested without HTTP.
+- Each Action (`RegisterUser`, `UpdateProfile`, `DeleteAvatar`, …) is a small class with one `handle()` method. It can be reused from controllers, commands and seeders, and tested without HTTP.
 
 **Trade-off:**
 - There are more files than with fat controllers or models.
@@ -143,8 +142,7 @@ flowchart LR
 ### Demo mode
 
 **Why:**
-- `APP_DEMO=true` (the default in Docker) seeds about 50 deterministic users with Arabic and English names and 60 days of activity, so the dashboard and tables look real right away.
-- `demo:reset` restores that state daily. Deterministic data means a given user id is always the same person after a reset.
+- `APP_DEMO=true` (the default in Docker) turns on `demo:reset`, which restores the seeded state daily. Demo companies with six months of invoices are added before the first release.
 
 **Trade-off:**
 - The reset wipes the database, so the command refuses to run unless demo mode is on, and asks for confirmation in production.

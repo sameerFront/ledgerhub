@@ -24,20 +24,10 @@ it('grants each role exactly its permissions', function (Role $role, array $expe
     'admin' => [Role::Admin, Permission::cases()],
     'manager' => [Role::Manager, [
         Permission::DashboardView,
-        Permission::UsersView,
-        Permission::UsersCreate,
-        Permission::UsersUpdate,
         Permission::ActivityView,
     ]],
     'user' => [Role::User, [Permission::DashboardView]],
 ]);
-
-it('does not let managers delete users', function () {
-    $manager = User::factory()->manager()->create();
-
-    expect($manager->can(Permission::UsersUpdate->value))->toBeTrue()
-        ->and($manager->can(Permission::UsersDelete->value))->toBeFalse();
-});
 
 it('is idempotent when seeded again', function () {
     $this->seed(RolesAndPermissionsSeeder::class);

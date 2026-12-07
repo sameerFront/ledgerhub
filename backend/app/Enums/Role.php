@@ -23,9 +23,6 @@ enum Role: string
             self::Admin => Permission::cases(),
             self::Manager => [
                 Permission::DashboardView,
-                Permission::UsersView,
-                Permission::UsersCreate,
-                Permission::UsersUpdate,
                 Permission::ActivityView,
             ],
             self::User => [

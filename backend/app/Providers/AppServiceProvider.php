@@ -2,8 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\User;
-use App\Services\DashboardStats;
 use App\Support\FrontendUrl;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -28,18 +26,5 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::createUrlUsing(FrontendUrl::passwordReset(...));
         VerifyEmail::createUrlUsing(FrontendUrl::emailVerification(...));
 
-        $this->bustDashboardStatsOnUserChanges();
-    }
-
-    /**
-     * Keep the cached dashboard numbers fresh when the user base changes.
-     */
-    private function bustDashboardStatsOnUserChanges(): void
-    {
-        $forget = fn () => DashboardStats::forget();
-
-        User::created($forget);
-        User::deleted($forget);
-        User::restored($forget);
     }
 }

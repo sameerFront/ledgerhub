@@ -3,7 +3,6 @@
 use App\Actions\Profile\UpdateAvatar;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
-use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +42,7 @@ it('rebuilds the demo data and deletes uploaded avatars', function () {
         ->and(Artisan::output())->toContain('Demo data reset');
 
     expect(User::query()->where('email', $user->email)->exists())->toBeFalse()
-        ->and(User::withTrashed()->count())->toBe(count(DatabaseSeeder::DEMO_USERS) + DemoSeeder::USERS);
+        ->and(User::withTrashed()->count())->toBe(count(DatabaseSeeder::DEMO_USERS));
 
     foreach (DatabaseSeeder::DEMO_USERS as $demo) {
         expect(User::query()->where('email', $demo['email'])->sole()->hasRole($demo['role']->value))->toBeTrue();

@@ -1,5 +1,5 @@
 /**
- * ApexCharts option builders for the dashboard. Pure apart from reading the
+ * ApexCharts helpers shared by dashboard charts. Pure apart from reading the
  * theme's CSS variables, so they can be unit tested (jsdom gets the fallbacks).
  *
  * RTL: ApexCharts has no option to run a category x-axis right → left
@@ -9,8 +9,6 @@
  * Time then flows right → left, as Arabic readers expect.
  */
 import type { ApexOptions } from 'apexcharts'
-
-import type { RoleName } from '@/types/permissions'
 
 export type Direction = 'ltr' | 'rtl'
 export type ChartTheme = 'light' | 'dark'
@@ -71,7 +69,7 @@ export function orderForDirection<T>(items: readonly T[], dir: Direction): T[] {
   return dir === 'rtl' ? [...items].reverse() : [...items]
 }
 
-interface BaseInput {
+export interface ChartBaseInput {
   dir: Direction
   theme: ChartTheme
   formatNumber: (value: number) => string
@@ -79,7 +77,11 @@ interface BaseInput {
   palette?: ChartPalette
 }
 
-function baseOptions(input: BaseInput, palette: ChartPalette): ApexOptions {
+/** Options every chart shares: theme, font, no toolbar, reduced motion. */
+export function baseChartOptions(
+  input: ChartBaseInput,
+  palette: ChartPalette = input.palette ?? readChartPalette(input.theme),
+): ApexOptions {
   return {
     chart: {
       background: 'transparent',
@@ -98,130 +100,5 @@ function baseOptions(input: BaseInput, palette: ChartPalette): ApexOptions {
     theme: { mode: input.theme },
     tooltip: { theme: input.theme, style: { fontFamily: palette.fontFamily } },
     states: { active: { filter: { type: 'none' } } },
-  }
-}
-
-export interface SignupsChartInput extends BaseInput {
-  /** Formatted x labels, oldest first (reordered here for RTL). */
-  labels: string[]
-}
-
-export function signupsChartOptions(input: SignupsChartInput): ApexOptions {
-  const palette = input.palette ?? readChartPalette(input.theme)
-  const base = baseOptions(input, palette)
-  const rtl = input.dir === 'rtl'
-  const color = palette.series[0]
-
-  return {
-    ...base,
-    chart: { ...base.chart, type: 'area', sparkline: { enabled: false } },
-    colors: [color],
-    dataLabels: { enabled: false },
-    stroke: { curve: 'smooth', width: 2 },
-    fill: {
-      type: 'gradient',
-      gradient: { shadeIntensity: 1, opacityFrom: 0.35, opacityTo: 0.02, stops: [0, 95, 100] },
-    },
-    markers: { size: 0, hover: { size: 4 } },
-    grid: {
-      borderColor: palette.border,
-      strokeDashArray: 4,
-      xaxis: { lines: { show: false } },
-      padding: { left: 8, right: 8 },
-    },
-    xaxis: {
-      type: 'category',
-      categories: orderForDirection(input.labels, input.dir),
-      tickAmount: 6,
-      tickPlacement: 'on',
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-      labels: { rotate: 0, hideOverlappingLabels: true, style: { colors: palette.muted } },
-      tooltip: { enabled: false },
-      crosshairs: { stroke: { color: palette.border } },
-    },
-    yaxis: {
-      opposite: rtl,
-      min: 0,
-      forceNiceScale: true,
-      decimalsInFloat: 0,
-      labels: {
-        style: { colors: palette.muted },
-        formatter: (value: number) => input.formatNumber(Math.round(value)),
-      },
-    },
-    tooltip: {
-      ...base.tooltip,
-      x: { show: true },
-      y: { formatter: (value: number) => input.formatNumber(value) },
-    },
-    legend: { show: false },
-  }
-}
-
-export interface RolesChartInput extends BaseInput {
-  /** Translated role names, in `ROLE_ORDER`. */
-  labels: string[]
-  totalLabel: string
-  total: number
-}
-
-export const ROLE_ORDER: readonly RoleName[] = ['admin', 'manager', 'user']
-
-export function rolesChartOptions(input: RolesChartInput): ApexOptions {
-  const palette = input.palette ?? readChartPalette(input.theme)
-  const base = baseOptions(input, palette)
-  const format = (value: unknown) => input.formatNumber(Number(value))
-
-  return {
-    ...base,
-    chart: { ...base.chart, type: 'donut' },
-    labels: input.labels,
-    colors: palette.series.slice(0, input.labels.length),
-    dataLabels: { enabled: false },
-    // Slice gaps in the card colour.
-    stroke: { width: 2, colors: [palette.surface] },
-    legend: {
-      position: 'bottom',
-      horizontalAlign: 'center',
-      fontFamily: palette.fontFamily,
-      labels: { colors: palette.foreground },
-      markers: { size: 6, offsetX: 0 },
-      itemMargin: { horizontal: 8, vertical: 4 },
-      formatter: (
-        name: string,
-        opts?: { seriesIndex: number; w: { globals: { series: number[] } } },
-      ) => (opts ? `${name}: ${format(opts.w.globals.series[opts.seriesIndex])}` : name),
-    },
-    plotOptions: {
-      pie: {
-        expandOnClick: false,
-        donut: {
-          size: '68%',
-          labels: {
-            show: true,
-            name: { show: true, fontFamily: palette.fontFamily, color: palette.muted, offsetY: -4 },
-            value: {
-              show: true,
-              fontFamily: palette.fontFamily,
-              fontSize: '24px',
-              fontWeight: 600,
-              color: palette.foreground,
-              offsetY: 6,
-              formatter: format,
-            },
-            total: {
-              show: true,
-              showAlways: true,
-              label: input.totalLabel,
-              fontFamily: palette.fontFamily,
-              color: palette.muted,
-              formatter: () => input.formatNumber(input.total),
-            },
-          },
-        },
-      },
-    },
-    tooltip: { ...base.tooltip, fillSeriesColor: false, y: { formatter: format } },
   }
 }

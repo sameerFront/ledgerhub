@@ -5,7 +5,6 @@ import dashboard from './dashboard'
 import dataTable from './dataTable'
 import password from './password'
 import profile from './profile'
-import users from './users'
 import verification from './verification'
 
 const ar: MessageSchema = {
@@ -13,7 +12,6 @@ const ar: MessageSchema = {
   password,
   verification,
   dashboard,
-  users,
   activity,
   profile,
   dataTable,
@@ -26,7 +24,7 @@ const ar: MessageSchema = {
     passwordHint: '{min} أحرف على الأقل.',
   },
   app: {
-    name: 'قالب Vue + Laravel',
+    name: 'ليدجر هب',
     tagline: 'الأساس جاهز، والميزات تُضاف مرحلةً بعد مرحلة.',
   },
   theme: {
@@ -56,7 +54,6 @@ const ar: MessageSchema = {
   nav: {
     label: 'التنقل الرئيسي',
     dashboard: 'لوحة التحكم',
-    users: 'المستخدمون',
     activity: 'النشاط',
     profile: 'الملف الشخصي',
   },

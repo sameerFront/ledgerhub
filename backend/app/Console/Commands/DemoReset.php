@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Puts the public demo back in its initial state: fresh database with the demo
- * data (DemoSeeder), empty cache, no uploaded avatars. Scheduled nightly.
+ * data, empty cache, no uploaded avatars. Scheduled nightly.
  *
  * Guarded by config('app.demo') so it can never wipe a real installation.
  */

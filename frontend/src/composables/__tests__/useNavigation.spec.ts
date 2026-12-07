@@ -16,29 +16,23 @@ describe('useNavigation', () => {
     expect(keysFor(makeUser())).toEqual(['dashboard', 'profile'])
   })
 
-  it('shows managers users and activity', () => {
+  it('shows managers the activity log', () => {
     const manager = makeUser({
       roles: [Role.Manager],
-      permissions: [
-        Permission.DashboardView,
-        Permission.UsersView,
-        Permission.UsersCreate,
-        Permission.UsersUpdate,
-        Permission.ActivityView,
-      ],
+      permissions: [Permission.DashboardView, Permission.ActivityView],
     })
-    expect(keysFor(manager)).toEqual(['dashboard', 'users', 'activity', 'profile'])
+    expect(keysFor(manager)).toEqual(['dashboard', 'activity', 'profile'])
   })
 
   it('shows admins everything', () => {
-    expect(keysFor(adminUser())).toEqual(['dashboard', 'users', 'activity', 'profile'])
+    expect(keysFor(adminUser())).toEqual(['dashboard', 'activity', 'profile'])
   })
 
   it('updates when the user changes', () => {
     const auth = useAuthStore()
     auth.setUser(adminUser())
     const items = useNavigation()
-    expect(items.value).toHaveLength(4)
+    expect(items.value).toHaveLength(3)
 
     auth.setUser(null)
     expect(items.value.map((item) => item.key)).toEqual(['profile'])

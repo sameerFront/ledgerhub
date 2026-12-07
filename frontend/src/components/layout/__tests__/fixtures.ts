@@ -1,4 +1,4 @@
-import { ActivityIcon, LayoutDashboardIcon, UsersIcon } from '@lucide/vue'
+import { ActivityIcon, LayoutDashboardIcon, UserIcon } from '@lucide/vue'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 
@@ -6,8 +6,14 @@ import type { LayoutUser, NavItem } from '@/types/navigation'
 
 export const navItems: NavItem[] = [
   { key: 'dashboard', labelKey: 'nav.dashboard', to: '/', icon: LayoutDashboardIcon },
-  { key: 'users', labelKey: 'nav.users', to: '/users', icon: UsersIcon, permission: 'users.view' },
-  { key: 'activity', labelKey: 'nav.activity', to: '/activity', icon: ActivityIcon },
+  {
+    key: 'activity',
+    labelKey: 'nav.activity',
+    to: '/activity',
+    icon: ActivityIcon,
+    permission: 'activity.view',
+  },
+  { key: 'profile', labelKey: 'nav.profile', to: '/profile', icon: UserIcon },
 ]
 
 export const user: LayoutUser = { name: 'Jane Doe', email: 'jane@example.com' }
@@ -18,7 +24,7 @@ const Stub = defineComponent({ render: () => h('div') })
 export async function makeRouter(path = '/'): Promise<Router> {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['/', '/users', '/activity', '/profile'].map((p) => ({ path: p, component: Stub })),
+    routes: ['/', '/activity', '/profile'].map((p) => ({ path: p, component: Stub })),
   })
   await router.push(path)
   await router.isReady()

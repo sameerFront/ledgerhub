@@ -47,16 +47,6 @@ describe('route table', () => {
       },
     ],
     [
-      'users',
-      '/users',
-      {
-        requiresAuth: true,
-        requiresVerified: true,
-        permission: Permission.UsersView,
-        titleKey: 'nav.users',
-      },
-    ],
-    [
       'activity',
       '/activity',
       {
@@ -88,7 +78,7 @@ describe('route table', () => {
   it('names every page route uniquely', () => {
     const names = table.filter((route) => route.name).map((route) => route.name)
     expect(new Set(names).size).toBe(names.length)
-    expect(names).toHaveLength(12)
+    expect(names).toHaveLength(11)
   })
 
   it('keeps the catch-all route last', () => {
@@ -97,7 +87,7 @@ describe('route table', () => {
 
   it('lazy-loads every component', async () => {
     const lazy = table.filter((route) => route.component)
-    expect(lazy.length).toBeGreaterThan(12)
+    expect(lazy.length).toBeGreaterThan(11)
 
     for (const route of lazy) {
       expect(typeof route.component).toBe('function')

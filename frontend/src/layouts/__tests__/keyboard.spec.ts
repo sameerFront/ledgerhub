@@ -32,7 +32,7 @@ describe('DashboardLayout keyboard support', () => {
   })
 
   it('moves focus to main from the skip link without touching the route', async () => {
-    const { wrapper, router } = await mountLayout('/users')
+    const { wrapper, router } = await mountLayout('/activity')
 
     const main = wrapper.get('main')
     expect(main.attributes('id')).toBe('main-content')
@@ -41,7 +41,7 @@ describe('DashboardLayout keyboard support', () => {
     await wrapper.get('[data-test="skip-link"]').trigger('click')
 
     expect(active()).toBe(main.element)
-    expect(router.currentRoute.value.fullPath).toBe('/users')
+    expect(router.currentRoute.value.fullPath).toBe('/activity')
   })
 
   it('marks only the current nav item with aria-current="page"', async () => {

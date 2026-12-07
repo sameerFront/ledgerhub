@@ -50,10 +50,10 @@ describe('RTL (Arabic)', () => {
 
   describe('DashboardLayout', () => {
     async function mountLayout() {
-      const router = await makeRouter('/users')
+      const router = await makeRouter('/activity')
       wrapper = mount(DashboardLayout, {
         props: { items: navItems, user },
-        slots: { default: '<p>محتوى</p>', title: '<h1>المستخدمون</h1>' },
+        slots: { default: '<p>محتوى</p>', title: '<h1>النشاط</h1>' },
         global: { plugins: [router] },
         attachTo: document.body,
       })
@@ -104,8 +104,8 @@ describe('RTL (Arabic)', () => {
       expect(wrapper.get('nav').attributes('aria-label')).toBe('التنقل الرئيسي')
       expect(wrapper.findAll('a').map((link) => link.text())).toEqual([
         'لوحة التحكم',
-        'المستخدمون',
         'النشاط',
+        'الملف الشخصي',
       ])
       expect(wrapper.get('[data-test="nav-activity"]').attributes('aria-current')).toBe('page')
       // Nav icons have no direction, so they must not be flipped.

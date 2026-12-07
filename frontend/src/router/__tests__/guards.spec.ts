@@ -21,7 +21,7 @@ const testRoutes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, requiresVerified: true },
     children: [
       { path: 'dashboard', component: Stub },
-      { path: 'users', component: Stub, meta: { permission: Permission.UsersView } },
+      { path: 'activity', component: Stub, meta: { permission: Permission.ActivityView } },
     ],
   },
 ]
@@ -71,11 +71,11 @@ describe('authGuard', () => {
   })
 
   it('sends users without the permission to /403', async () => {
-    expect((await navigate('/app/users', makeUser())).path).toBe('/403')
+    expect((await navigate('/app/activity', makeUser())).path).toBe('/403')
   })
 
   it('lets users with the permission through', async () => {
-    expect((await navigate('/app/users', adminUser())).path).toBe('/app/users')
+    expect((await navigate('/app/activity', adminUser())).path).toBe('/app/activity')
   })
 
   it('loads the user from the API on the first navigation', async () => {

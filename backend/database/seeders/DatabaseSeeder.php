@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Enums\Role;
 use App\Models\User;
-use App\Services\DashboardStats;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -33,13 +32,5 @@ class DatabaseSeeder extends Seeder
 
             $user->syncRoles($demo['role']->value);
         }
-
-        // Demo mode (APP_DEMO=true): ~50 more users and two months of activity.
-        if (config('app.demo')) {
-            $this->call(DemoSeeder::class);
-        }
-
-        // Model events are off while seeding, so the cached numbers aren't busted on their own.
-        DashboardStats::forget();
     }
 }

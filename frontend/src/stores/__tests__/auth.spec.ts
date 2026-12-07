@@ -136,12 +136,12 @@ describe('useAuthStore', () => {
 
     auth.setUser(makeUser())
     expect(auth.can(Permission.DashboardView)).toBe(true)
-    expect(auth.can(Permission.UsersDelete)).toBe(false)
+    expect(auth.can(Permission.ActivityView)).toBe(false)
     expect(auth.hasRole(Role.User)).toBe(true)
     expect(auth.hasRole(Role.Admin)).toBe(false)
 
     auth.setUser(adminUser())
-    expect(auth.can(Permission.UsersDelete)).toBe(true)
+    expect(auth.can(Permission.ActivityView)).toBe(true)
     expect(auth.hasRole(Role.Admin)).toBe(true)
   })
 })

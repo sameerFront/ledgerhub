@@ -46,10 +46,9 @@ return [
     | Demo Mode
     |--------------------------------------------------------------------------
     |
-    | Turns the app into a public demo: the database seeder adds demo users
-    | and two months of activity (DemoSeeder), and the "demo:reset" command,
-    | scheduled nightly, wipes and reseeds everything. The command refuses
-    | to run unless this is enabled.
+    | Turns the app into a public demo: the "demo:reset" command, scheduled
+    | nightly, wipes and reseeds everything. The command refuses to run
+    | unless this is enabled. Demo companies are added in a later release.
     |
     */
 

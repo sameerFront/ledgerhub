@@ -62,7 +62,7 @@ describe('AppHeader', () => {
     expect(sheet()?.classList).toContain('start-0')
     expect(sheet()?.querySelector('[aria-label="Close menu"]')).not.toBeNull()
 
-    sheet()?.querySelector<HTMLElement>('[data-test="nav-users"]')?.click()
+    sheet()?.querySelector<HTMLElement>('[data-test="nav-activity"]')?.click()
     await flushPromises()
 
     expect(layout.mobileNavOpen).toBe(false)

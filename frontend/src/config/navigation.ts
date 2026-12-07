@@ -1,4 +1,4 @@
-import { ActivityIcon, LayoutDashboardIcon, UserIcon, UsersIcon } from '@lucide/vue'
+import { ActivityIcon, LayoutDashboardIcon, UserIcon } from '@lucide/vue'
 
 import { Permission } from '@/types/permissions'
 import type { NavItem } from '@/types/navigation'
@@ -14,13 +14,6 @@ export const NAV_ITEMS: NavItem[] = [
     to: '/',
     icon: LayoutDashboardIcon,
     permission: Permission.DashboardView,
-  },
-  {
-    key: 'users',
-    labelKey: 'nav.users',
-    to: '/users',
-    icon: UsersIcon,
-    permission: Permission.UsersView,
   },
   {
     key: 'activity',

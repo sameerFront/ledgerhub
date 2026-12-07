@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { h, type VNode } from 'vue'
 
+import { axe } from '@/__tests__/helpers/axe'
 import { Select } from '@/components/ui/select'
 
 import DataTable from '../DataTable.vue'
@@ -58,6 +59,38 @@ describe('DataTable', () => {
     expect(wrapper.find('caption').text()).toBe('People')
     expect(wrapper.get('[data-test="header-actions"] .sr-only').text()).toBe('Actions')
     expect(wrapper.get('[data-test="header-total"]').classes()).toContain('text-end')
+  })
+
+  it('has no accessibility violations, sorted and paginated, in both directions', async () => {
+    const wrapper = mount(
+      {
+        render: () =>
+          h('main', [
+            h(DataTable, {
+              caption: 'People',
+              columns,
+              rows,
+              rowKey: (row: unknown) => (row as Row).id,
+              sort: { column: 'total', direction: 'desc' },
+            }),
+            h(DataTablePagination, {
+              page: 2,
+              lastPage: 3,
+              perPage: 15,
+              total: 40,
+              from: 16,
+              to: 30,
+            }),
+          ]),
+      },
+      { attachTo: document.body },
+    )
+
+    expect(await axe(document.body)).toHaveNoViolations()
+    document.documentElement.dir = 'rtl'
+    expect(await axe(document.body)).toHaveNoViolations()
+    document.documentElement.dir = 'ltr'
+    wrapper.unmount()
   })
 
   it('marks the sorted column with aria-sort and emits sort keys', async () => {

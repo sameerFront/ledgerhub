@@ -19,12 +19,12 @@ afterEach(() => {
 })
 
 async function mountDashboardLayout() {
-  const router = await makeRouter('/users')
+  const router = await makeRouter('/activity')
   const wrapper = mount(DashboardLayout, {
     props: { items: navItems, user },
     slots: {
       default: '<p>Page body</p>',
-      title: '<h1>Users</h1>',
+      title: '<h1>Activity</h1>',
     },
     global: { plugins: [router] },
     attachTo: document.body,

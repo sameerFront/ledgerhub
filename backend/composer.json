@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "sameerfront/vue-laravel-starter",
+    "name": "sameerfront/ledgerhub",
     "type": "project",
-    "description": "Laravel API for the Vue + Laravel starter kit.",
+    "description": "Laravel API for LedgerHub, a multi-tenant invoicing app.",
     "keywords": [
         "laravel",
         "vue",

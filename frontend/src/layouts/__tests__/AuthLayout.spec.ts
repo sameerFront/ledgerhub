@@ -10,7 +10,7 @@ describe('AuthLayout', () => {
     })
 
     expect(wrapper.get('[data-test="auth-card"] [data-test="form"]').text()).toBe('Sign in')
-    expect(wrapper.get('[data-test="app-brand"]').text()).toContain('Vue + Laravel Starter')
+    expect(wrapper.get('[data-test="app-brand"]').text()).toContain('LedgerHub')
     expect(wrapper.find('[data-test="locale-switcher"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="theme-toggle"]').exists()).toBe(true)
     expect(wrapper.find('[data-slot="card-header"]').exists()).toBe(false)

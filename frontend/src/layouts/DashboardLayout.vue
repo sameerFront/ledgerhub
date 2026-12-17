@@ -14,6 +14,7 @@ defineSlots<{
   default?: () => unknown
   title?: () => unknown
   breadcrumb?: () => unknown
+  actions?: () => unknown
 }>()
 
 const layout = useLayoutStore()
@@ -62,6 +63,9 @@ function skipToContent(): void {
         </template>
         <template #title>
           <slot name="title" />
+        </template>
+        <template #actions>
+          <slot name="actions" />
         </template>
       </AppHeader>
 

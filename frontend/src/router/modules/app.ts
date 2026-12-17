@@ -3,12 +3,13 @@ import type { RouteRecordRaw } from 'vue-router'
 import { Permission } from '@/types/permissions'
 
 import { activityRoutes } from './activity'
+import { companyRoutes } from './company'
 import { profileRoutes } from './profile'
 
 /**
  * Signed-in area. Meta on the parent (auth + verified email) applies to every
  * child; each child adds its permission and page title. Feature pages own a
- * module each (./activity.ts, ./profile.ts).
+ * module each (./activity.ts, ./company.ts ...).
  */
 export const appRoutes: RouteRecordRaw[] = [
   {
@@ -23,6 +24,7 @@ export const appRoutes: RouteRecordRaw[] = [
         meta: { permission: Permission.DashboardView, titleKey: 'nav.dashboard' },
       },
       ...activityRoutes,
+      ...companyRoutes,
       ...profileRoutes,
     ],
   },

@@ -3,6 +3,7 @@ import type { MessageSchema } from '../en'
 const auth: MessageSchema['auth'] = {
   fields: {
     name: 'الاسم الكامل',
+    companyName: 'اسم الشركة',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور',
     passwordConfirmation: 'تأكيد كلمة المرور',
@@ -21,6 +22,7 @@ const auth: MessageSchema['auth'] = {
   register: {
     title: 'إنشاء حساب',
     description: 'أدخل بياناتك للبدء.',
+    companyHint: 'سننشئها لك وتكون مالكها.',
     submit: 'إنشاء الحساب',
     submitting: 'جارٍ إنشاء الحساب…',
     hasAccount: 'لديك حساب بالفعل؟',

@@ -1,6 +1,7 @@
 import type { MessageSchema } from '../en'
 import activity from './activity'
 import auth from './auth'
+import company from './company'
 import dashboard from './dashboard'
 import dataTable from './dataTable'
 import password from './password'
@@ -13,6 +14,7 @@ const ar: MessageSchema = {
   verification,
   dashboard,
   activity,
+  company,
   profile,
   dataTable,
   form: {
@@ -55,6 +57,7 @@ const ar: MessageSchema = {
     label: 'التنقل الرئيسي',
     dashboard: 'لوحة التحكم',
     activity: 'النشاط',
+    company: 'الشركة',
     profile: 'الملف الشخصي',
   },
   layout: {

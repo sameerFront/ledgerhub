@@ -1,30 +1,69 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { InternalAxiosRequestConfig } from 'axios'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { fakeAdapter, isCsrfCall, restoreAdapter } from '@/__tests__/helpers/fakeAdapter'
-import { makeUser, ownerUser } from '@/__tests__/fixtures/user'
+import {
+  fakeAdapter,
+  type FakeReply,
+  isCsrfCall,
+  restoreAdapter,
+} from '@/__tests__/helpers/fakeAdapter'
+import { makeTenant, makeUser, ownerUser } from '@/__tests__/fixtures/user'
 import { resetCsrfCookie } from '@/api'
+import CompanySwitcher from '@/components/company/CompanySwitcher.vue'
 import { useAuthStore } from '@/stores/auth'
+import { Permission, TenantRole } from '@/types/permissions'
+import type { User } from '@/types/user'
 
 import AuthenticatedLayout from '../AuthenticatedLayout.vue'
 import DashboardLayout from '../DashboardLayout.vue'
 
+const toast = vi.hoisted(() => ({
+  success: vi.fn<(message: string) => void>(),
+  error: vi.fn<(message: string) => void>(),
+}))
+vi.mock('vue-sonner', () => ({ toast }))
+
+const baghdad = makeTenant({ role: TenantRole.Owner })
+const acme = makeTenant({ id: 2, name: 'Acme Studio', role: TenantRole.Viewer })
+
+/** Two companies; switching to the second makes the user a Viewer. */
+function api(overrides: Record<string, FakeReply> = {}) {
+  return (config: InternalAxiosRequestConfig): FakeReply => {
+    const reply = overrides[config.url ?? '']
+    if (reply) return reply
+    if (config.url === '/tenants') return { status: 200, data: { data: [acme, baghdad] } }
+    if (config.url === '/tenants/2/switch') {
+      return { status: 200, data: { data: makeUser({ id: 2, current_tenant: acme }) } }
+    }
+    return { status: 204 }
+  }
+}
+
 const Page = { template: '<p data-test="page">page</p>' }
 
-async function mountLayout() {
+const listMounted = vi.fn<() => void>()
+const ListPage = { template: '<p>list</p>', mounted: listMounted }
+
+async function mountLayout(path = '/') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       {
         path: '/',
         component: AuthenticatedLayout,
-        children: [{ path: '', component: Page, meta: { titleKey: 'nav.dashboard' } }],
+        children: [
+          { path: '', component: Page, meta: { titleKey: 'nav.dashboard' } },
+          { path: 'list', component: ListPage },
+          { path: 'records/:id', component: Page },
+          { path: 'company', component: Page, meta: { permission: Permission.TenantUpdate } },
+        ],
       },
       { path: '/login', component: { template: '<p>login</p>' } },
     ],
   })
-  await router.push('/')
+  await router.push(path)
   await router.isReady()
 
   const wrapper = mount(
@@ -35,7 +74,14 @@ async function mountLayout() {
   return { wrapper, router }
 }
 
+beforeEach(() => {
+  fakeAdapter(api())
+})
+
 afterEach(() => {
+  toast.success.mockReset()
+  toast.error.mockReset()
+  listMounted.mockReset()
   restoreAdapter()
   resetCsrfCookie()
   document.body.innerHTML = ''
@@ -80,7 +126,7 @@ describe('AuthenticatedLayout', () => {
   })
 
   it('logs out, clears the store and goes to the login page', async () => {
-    const calls = fakeAdapter(() => ({ status: 204 }))
+    const calls = fakeAdapter(api())
     const auth = useAuthStore()
     auth.setUser(makeUser())
     const { wrapper, router } = await mountLayout()
@@ -102,5 +148,58 @@ describe('AuthenticatedLayout', () => {
     wrapper.findComponent(DashboardLayout).vm.$emit('logout')
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/login'))
     expect(auth.user).toBeNull()
+  })
+})
+
+describe('AuthenticatedLayout – companies', () => {
+  async function switchFrom(path: string, user: User = ownerUser()) {
+    useAuthStore().setUser(user)
+    const mounted = await mountLayout(path)
+    mounted.wrapper.getComponent(CompanySwitcher).vm.$emit('switch', acme.id)
+    await flushPromises()
+    return mounted
+  }
+
+  it('lists the companies in the header', async () => {
+    useAuthStore().setUser(ownerUser())
+    const { wrapper } = await mountLayout()
+
+    expect(wrapper.get('[data-test="company-switcher"]').text()).toContain('Baghdad Trading Co.')
+  })
+
+  it('works without the list when it fails to load', async () => {
+    fakeAdapter(api({ '/tenants': { status: 500, data: {} } }))
+    useAuthStore().setUser(ownerUser())
+    const { wrapper } = await mountLayout()
+
+    expect(wrapper.find('[data-test="page"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="company-switcher"]').exists()).toBe(false)
+  })
+
+  it('remounts the page without its old filters after switching', async () => {
+    const { router } = await switchFrom('/list?page=5')
+
+    expect(useAuthStore().user?.current_tenant?.name).toBe('Acme Studio')
+    expect(router.currentRoute.value.fullPath).toBe('/list')
+    expect(listMounted).toHaveBeenCalledTimes(2)
+    expect(toast.success).toHaveBeenCalledWith('You are now working in Acme Studio.')
+  })
+
+  it.each([
+    ['a page the new role may not see', '/company'],
+    ['a record of the old company', '/records/7'],
+  ])('goes home from %s', async (_, path) => {
+    const { router } = await switchFrom(path)
+
+    expect(router.currentRoute.value.fullPath).toBe('/')
+  })
+
+  it('stays in the same company when switching fails', async () => {
+    fakeAdapter(api({ '/tenants/2/switch': { status: 500, data: {} } }))
+    const { router } = await switchFrom('/list?page=5')
+
+    expect(useAuthStore().user?.current_tenant?.id).toBe(baghdad.id)
+    expect(router.currentRoute.value.fullPath).toBe('/list?page=5')
+    expect(toast.error).toHaveBeenCalledWith("Couldn't switch company. Please try again.")
   })
 })

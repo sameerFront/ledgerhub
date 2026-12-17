@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-tenancy: companies with isolated data, enforced on queries, writes and queued jobs, and covered by cross-tenant tests.
 - Per-company roles (Owner, Accountant, Viewer) and two demo companies.
 - Sign-up creates the user's company. API to list and switch companies, and to edit the name, currency, default tax rate and logo (Owner only).
+- Company switcher in the header, company settings page, and company name on the sign-up form.
 
 ### Changed
 - The activity log only shows entries of the current company.

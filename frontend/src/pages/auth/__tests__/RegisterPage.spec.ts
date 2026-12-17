@@ -22,6 +22,7 @@ function replyWith(status: number, data?: unknown) {
 
 async function fillAndSubmit(wrapper: VueWrapper) {
   await wrapper.get('#name').setValue('Sara Ahmed')
+  await wrapper.get('#company_name').setValue('Sara Trading')
   await wrapper.get('#email').setValue('sara@example.com')
   await wrapper.get('#password').setValue('secret-password')
   await wrapper.get('#password_confirmation').setValue('secret-password')
@@ -42,6 +43,7 @@ describe('RegisterPage', () => {
 
     expect(wrapper.get('h1').text()).toBe('Create an account')
     expect(wrapper.get('#name').attributes('autocomplete')).toBe('name')
+    expect(wrapper.get('#company_name').attributes('autocomplete')).toBe('organization')
     expect(wrapper.get('#email').attributes('autocomplete')).toBe('email')
     expect(wrapper.get('#password').attributes('autocomplete')).toBe('new-password')
     expect(wrapper.get('#password').attributes('aria-describedby')).toBe('password-description')
@@ -68,6 +70,7 @@ describe('RegisterPage', () => {
     const register = calls.find((c) => c.url === '/register')
     expect(register && bodyOf(register)).toEqual({
       name: 'Sara Ahmed',
+      company_name: 'Sara Trading',
       email: 'sara@example.com',
       password: 'secret-password',
       password_confirmation: 'secret-password',

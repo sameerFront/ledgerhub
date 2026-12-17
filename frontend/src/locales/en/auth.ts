@@ -2,6 +2,7 @@
 const auth = {
   fields: {
     name: 'Full name',
+    companyName: 'Company name',
     email: 'Email',
     password: 'Password',
     passwordConfirmation: 'Confirm password',
@@ -20,6 +21,7 @@ const auth = {
   register: {
     title: 'Create an account',
     description: 'Enter your details to get started.',
+    companyHint: "We'll create it for you as its owner.",
     submit: 'Create account',
     submitting: 'Creating account…',
     hasAccount: 'Already have an account?',

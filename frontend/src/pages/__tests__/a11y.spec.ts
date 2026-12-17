@@ -61,6 +61,7 @@ const activities: Activity[] = [
 function api(config: InternalAxiosRequestConfig): FakeReply {
   if (isCsrfCall(config)) return { status: 204 }
   if (config.url === '/activity') return { status: 200, data: paginated(activities, { total: 40 }) }
+  if (config.url === '/tenants') return { status: 200, data: { data: [] } }
   return { status: 404, data: {} }
 }
 
@@ -86,6 +87,7 @@ beforeAll(async () => {
       () => import('@/layouts/AuthenticatedLayout.vue'),
       () => import('@/pages/dashboard/DashboardPage.vue'),
       () => import('@/pages/activity/ActivityPage.vue'),
+      () => import('@/pages/company/CompanySettingsPage.vue'),
       () => import('@/pages/profile/ProfilePage.vue'),
     ].map((load) => load()),
   )
@@ -117,6 +119,12 @@ describe('signed-in pages accessibility', () => {
     await page.get('[data-test="toggle-changes"]').trigger('click')
     await flushPromises()
     expect(page.find('[data-test="changes"]').exists()).toBe(true)
+    expect(await axe(document.body)).toHaveNoViolations()
+  })
+
+  it('company settings have no violations', async () => {
+    await open('/company')
+    expect(document.querySelector('[data-test="company-page"]')).not.toBeNull()
     expect(await axe(document.body)).toHaveNoViolations()
   })
 

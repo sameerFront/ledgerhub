@@ -23,6 +23,7 @@ const router = useRouter()
 
 const { values, errors, generalError, processing, submit, clearError } = useForm({
   name: '',
+  company_name: '',
   email: '',
   password: '',
   password_confirmation: '',
@@ -74,6 +75,26 @@ async function onSubmit(): Promise<void> {
             :aria-describedby="field.describedBy"
             data-test="name"
             @update:model-value="clearError('name')"
+          />
+        </FormField>
+
+        <FormField
+          id="company_name"
+          v-slot="field"
+          :label="t('auth.fields.companyName')"
+          :description="t('auth.register.companyHint')"
+          :error="errors.company_name"
+        >
+          <Input
+            :id="field.id"
+            v-model="values.company_name"
+            name="company_name"
+            autocomplete="organization"
+            dir="auto"
+            required
+            :aria-invalid="field.invalid"
+            :aria-describedby="field.describedBy"
+            @update:model-value="clearError('company_name')"
           />
         </FormField>
 

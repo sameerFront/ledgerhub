@@ -5,6 +5,7 @@
 export const Permission = {
   DashboardView: 'dashboard.view',
   ActivityView: 'activity.view',
+  TenantUpdate: 'tenant.update',
 } as const
 
 export type PermissionName = (typeof Permission)[keyof typeof Permission]

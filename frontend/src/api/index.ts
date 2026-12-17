@@ -19,6 +19,7 @@ export {
   ValidationError,
 } from './errors'
 export { profileApi } from './profile'
+export { tenantsApi } from './tenants'
 export type {
   ErrorBody,
   Paginated,

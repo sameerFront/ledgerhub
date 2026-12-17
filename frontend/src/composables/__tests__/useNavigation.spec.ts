@@ -25,14 +25,14 @@ describe('useNavigation', () => {
   })
 
   it('shows owners everything', () => {
-    expect(keysFor(ownerUser())).toEqual(['dashboard', 'activity', 'profile'])
+    expect(keysFor(ownerUser())).toEqual(['dashboard', 'activity', 'company', 'profile'])
   })
 
   it('updates when the user changes', () => {
     const auth = useAuthStore()
     auth.setUser(ownerUser())
     const items = useNavigation()
-    expect(items.value).toHaveLength(3)
+    expect(items.value).toHaveLength(4)
 
     auth.setUser(null)
     expect(items.value.map((item) => item.key)).toEqual(['profile'])

@@ -7,6 +7,7 @@
  */
 import activity from './activity'
 import auth from './auth'
+import company from './company'
 import dashboard from './dashboard'
 import dataTable from './dataTable'
 import password from './password'
@@ -19,6 +20,7 @@ const en = {
   verification,
   dashboard,
   activity,
+  company,
   profile,
   dataTable,
   form: {
@@ -65,6 +67,7 @@ const en = {
     label: 'Main navigation',
     dashboard: 'Dashboard',
     activity: 'Activity',
+    company: 'Company',
     profile: 'Profile',
   },
   layout: {

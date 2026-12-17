@@ -24,6 +24,8 @@ export interface LoginPayload {
 
 export interface RegisterPayload {
   name: string
+  /** The company to create; the new user becomes its Owner. */
+  company_name: string
   email: string
   password: string
   password_confirmation: string

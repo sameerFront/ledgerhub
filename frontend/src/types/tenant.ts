@@ -13,3 +13,9 @@ export interface Tenant {
   /** The user's role in this company. */
   role: TenantRoleName
 }
+
+/** Body of `PUT /api/tenant`. */
+export type TenantSettingsPayload = Pick<Tenant, 'name' | 'currency' | 'tax_rate'>
+
+/** Mirrors App\Enums\Currency. */
+export const CURRENCIES = ['AED', 'EUR', 'GBP', 'IQD', 'JOD', 'KWD', 'SAR', 'TRY', 'USD'] as const

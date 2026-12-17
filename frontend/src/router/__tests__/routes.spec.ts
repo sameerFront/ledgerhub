@@ -57,6 +57,16 @@ describe('route table', () => {
       },
     ],
     [
+      'company',
+      '/company',
+      {
+        requiresAuth: true,
+        requiresVerified: true,
+        permission: Permission.TenantUpdate,
+        titleKey: 'nav.company',
+      },
+    ],
+    [
       'profile',
       '/profile',
       { requiresAuth: true, requiresVerified: true, titleKey: 'nav.profile' },
@@ -78,7 +88,7 @@ describe('route table', () => {
   it('names every page route uniquely', () => {
     const names = table.filter((route) => route.name).map((route) => route.name)
     expect(new Set(names).size).toBe(names.length)
-    expect(names).toHaveLength(11)
+    expect(names).toHaveLength(12)
   })
 
   it('keeps the catch-all route last', () => {

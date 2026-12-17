@@ -31,5 +31,10 @@ export function useFormat() {
     return date(value, { dateStyle: 'medium', timeStyle: 'short' })
   }
 
-  return { number, percent, date, dateTime }
+  /** "IQD" → "Iraqi Dinar". */
+  function currencyName(code: string): string {
+    return new Intl.DisplayNames(intlLocale.value, { type: 'currency' }).of(code) ?? code
+  }
+
+  return { number, percent, date, dateTime, currencyName }
 }

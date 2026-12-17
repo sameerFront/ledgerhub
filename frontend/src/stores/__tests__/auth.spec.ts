@@ -92,6 +92,7 @@ describe('useAuthStore', () => {
 
     await auth.register({
       name: 'Sara',
+      company_name: 'Sara Trading',
       email: 'sara@example.com',
       password: 'password123',
       password_confirmation: 'password123',

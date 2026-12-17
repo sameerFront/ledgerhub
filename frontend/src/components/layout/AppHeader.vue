@@ -25,7 +25,12 @@ defineProps<{ items: NavItem[]; user: LayoutUser | null }>()
 
 const emit = defineEmits<{ logout: [] }>()
 
-defineSlots<{ title?: () => unknown; breadcrumb?: () => unknown }>()
+defineSlots<{
+  title?: () => unknown
+  breadcrumb?: () => unknown
+  /** Before the language, theme and account controls. */
+  actions?: () => unknown
+}>()
 
 const layout = useLayoutStore()
 const { t } = useI18n()
@@ -83,6 +88,7 @@ const mobileNavOpen = computed({
     </div>
 
     <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+      <slot name="actions" />
       <LocaleSwitcher />
       <ThemeToggle />
       <UserMenu :user="user" @logout="emit('logout')" />

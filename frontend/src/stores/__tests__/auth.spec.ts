@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { NetworkError, resetApiConfig, resetCsrfCookie } from '@/api'
 import { fakeAdapter, isCsrfCall, restoreAdapter } from '@/__tests__/helpers/fakeAdapter'
-import { adminUser, makeUser } from '@/__tests__/fixtures/user'
-import { Permission, Role } from '@/types/permissions'
+import { makeUser, ownerUser } from '@/__tests__/fixtures/user'
+import { Permission } from '@/types/permissions'
 
 import { useAuthStore } from '../auth'
 
@@ -130,18 +130,15 @@ describe('useAuthStore', () => {
     expect(auth.user).toBeNull()
   })
 
-  it('checks permissions and roles from the API payload', () => {
+  it('checks permissions from the API payload', () => {
     const auth = useAuthStore()
     expect(auth.can(Permission.DashboardView)).toBe(false)
 
     auth.setUser(makeUser())
     expect(auth.can(Permission.DashboardView)).toBe(true)
     expect(auth.can(Permission.ActivityView)).toBe(false)
-    expect(auth.hasRole(Role.User)).toBe(true)
-    expect(auth.hasRole(Role.Admin)).toBe(false)
 
-    auth.setUser(adminUser())
+    auth.setUser(ownerUser())
     expect(auth.can(Permission.ActivityView)).toBe(true)
-    expect(auth.hasRole(Role.Admin)).toBe(true)
   })
 })

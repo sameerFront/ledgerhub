@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { adminUser, makeUser } from '@/__tests__/fixtures/user'
+import { makeTenant, makeUser, ownerUser } from '@/__tests__/fixtures/user'
 import { useAuthStore } from '@/stores/auth'
-import { Permission, Role } from '@/types/permissions'
+import { Permission, TenantRole } from '@/types/permissions'
 
 import { useNavigation } from '../useNavigation'
 
@@ -12,25 +12,25 @@ const keysFor = (user: ReturnType<typeof makeUser> | null) => {
 }
 
 describe('useNavigation', () => {
-  it('shows a regular user only the dashboard and profile', () => {
+  it('shows a viewer only the dashboard and profile', () => {
     expect(keysFor(makeUser())).toEqual(['dashboard', 'profile'])
   })
 
-  it('shows managers the activity log', () => {
-    const manager = makeUser({
-      roles: [Role.Manager],
+  it('shows accountants the activity log', () => {
+    const accountant = makeUser({
+      current_tenant: makeTenant({ role: TenantRole.Accountant }),
       permissions: [Permission.DashboardView, Permission.ActivityView],
     })
-    expect(keysFor(manager)).toEqual(['dashboard', 'activity', 'profile'])
+    expect(keysFor(accountant)).toEqual(['dashboard', 'activity', 'profile'])
   })
 
-  it('shows admins everything', () => {
-    expect(keysFor(adminUser())).toEqual(['dashboard', 'activity', 'profile'])
+  it('shows owners everything', () => {
+    expect(keysFor(ownerUser())).toEqual(['dashboard', 'activity', 'profile'])
   })
 
   it('updates when the user changes', () => {
     const auth = useAuthStore()
-    auth.setUser(adminUser())
+    auth.setUser(ownerUser())
     const items = useNavigation()
     expect(items.value).toHaveLength(3)
 

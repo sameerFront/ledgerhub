@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { makeUser } from '@/__tests__/fixtures/user'
+import { makeTenant, makeUser } from '@/__tests__/fixtures/user'
 import {
   fakeAdapter,
   isCsrfCall,
@@ -14,7 +14,7 @@ import {
 import { resetCsrfCookie } from '@/api'
 import { useAuthStore } from '@/stores/auth'
 import { useLocaleStore } from '@/stores/locale'
-import { Role } from '@/types/permissions'
+import { TenantRole } from '@/types/permissions'
 import type { User } from '@/types/user'
 
 import ProfilePage from '../ProfilePage.vue'
@@ -87,17 +87,18 @@ async function pickFile(wrapper: VueWrapper, file: File) {
 const body = (config: InternalAxiosRequestConfig) => JSON.parse(String(config.data)) as unknown
 
 describe('ProfilePage – profile information', () => {
-  it('prefills the form and shows roles and the member-since date', async () => {
+  it('prefills the form and shows the role, company and the member-since date', async () => {
     const { wrapper } = await mountProfile(
-      makeUser({ roles: [Role.Admin, Role.Manager], created_at: '2026-03-15T10:00:00+00:00' }),
+      makeUser({
+        current_tenant: makeTenant({ role: TenantRole.Owner }),
+        created_at: '2026-03-15T10:00:00+00:00',
+      }),
     )
 
     expect(wrapper.get<HTMLInputElement>('#profile-name').element.value).toBe('Sara Ahmed')
     expect(wrapper.get<HTMLInputElement>('#profile-email').element.value).toBe('sara@example.com')
-    expect(wrapper.findAll('[data-test="role-badge"]').map((b) => b.text())).toEqual([
-      'Admin',
-      'Manager',
-    ])
+    expect(wrapper.get('[data-test="role-badge"]').text()).toBe('Owner')
+    expect(wrapper.get('[data-test="profile-meta"]').text()).toContain('Baghdad Trading Co.')
     expect(wrapper.get('[data-test="member-since"]').text()).toBe('Member since March 15, 2026')
     // Nothing changed yet.
     expect(wrapper.get('[data-test="profile-submit"]').attributes('disabled')).toBeDefined()
@@ -421,7 +422,7 @@ describe('ProfilePage – password', () => {
 describe('ProfilePage – Arabic', () => {
   it('renders the page in Arabic', async () => {
     await useLocaleStore().setLocale('ar')
-    const { wrapper } = await mountProfile(makeUser({ roles: [Role.Admin] }))
+    const { wrapper } = await mountProfile()
 
     expect(wrapper.get('#profile-info-title').text()).toBe('معلومات الملف الشخصي')
     expect(wrapper.get('#profile-avatar-title').text()).toBe('الصورة الشخصية')

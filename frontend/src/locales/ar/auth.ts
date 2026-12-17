@@ -32,9 +32,9 @@ const auth: MessageSchema['auth'] = {
     description: 'املأ النموذج بأحد الحسابات المُعدّة مسبقًا.',
     fill: 'تعبئة حساب {role} التجريبي',
     roles: {
-      admin: 'المدير العام',
-      manager: 'المشرف',
-      user: 'المستخدم',
+      owner: 'المالك',
+      accountant: 'المحاسب',
+      viewer: 'المشاهد',
     },
   },
 }

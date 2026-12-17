@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import { authApi, resetCsrfCookie, UnauthorizedError } from '@/api'
-import type { PermissionName, RoleName } from '@/types/permissions'
+import type { PermissionName } from '@/types/permissions'
 import type { LoginPayload, RegisterPayload, User } from '@/types/user'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -13,12 +13,9 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => user.value !== null)
   const isVerified = computed(() => Boolean(user.value?.email_verified_at))
 
+  /** Whether the user's role in the current company grants the permission. */
   function can(permission: PermissionName): boolean {
     return user.value?.permissions.includes(permission) ?? false
-  }
-
-  function hasRole(role: RoleName): boolean {
-    return user.value?.roles.includes(role) ?? false
   }
 
   function setUser(next: User | null): void {
@@ -81,7 +78,6 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     isVerified,
     can,
-    hasRole,
     setUser,
     clear,
     fetchUser,

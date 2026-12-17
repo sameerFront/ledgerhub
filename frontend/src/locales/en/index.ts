@@ -51,9 +51,9 @@ const en = {
     switchTo: 'العربية',
   },
   roles: {
-    admin: 'Admin',
-    manager: 'Manager',
-    user: 'User',
+    owner: 'Owner',
+    accountant: 'Accountant',
+    viewer: 'Viewer',
   },
   common: {
     cancel: 'Cancel',

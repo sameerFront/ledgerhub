@@ -31,9 +31,9 @@ const auth = {
     description: 'Fill in the form with a seeded account.',
     fill: 'Fill in the {role} demo account',
     roles: {
-      admin: 'Admin',
-      manager: 'Manager',
-      user: 'User',
+      owner: 'Owner',
+      accountant: 'Accountant',
+      viewer: 'Viewer',
     },
   },
 }

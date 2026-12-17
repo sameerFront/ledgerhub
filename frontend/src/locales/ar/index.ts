@@ -41,9 +41,9 @@ const ar: MessageSchema = {
     switchTo: 'English',
   },
   roles: {
-    admin: 'مدير النظام',
-    manager: 'مشرف',
-    user: 'مستخدم',
+    owner: 'مالك',
+    accountant: 'محاسب',
+    viewer: 'مشاهد',
   },
   common: {
     cancel: 'إلغاء',

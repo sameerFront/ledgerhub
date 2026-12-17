@@ -25,6 +25,7 @@ it('pushes the verification email to the queue on registration', function () {
     Queue::fake();
 
     $this->fromSpa()->postJson('/api/register', [
+        'company_name' => 'Test Company',
         'name' => 'Sara Ahmed',
         'email' => 'sara@example.com',
         'password' => 'password123',

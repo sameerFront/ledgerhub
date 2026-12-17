@@ -14,7 +14,7 @@ class RegisteredUserController extends Controller
 {
     public function __invoke(RegisterRequest $request, RegisterUser $registerUser): JsonResponse
     {
-        /** @var array{name: string, email: string, password: string} $data */
+        /** @var array{name: string, company_name: string, email: string, password: string} $data */
         $data = $request->validated();
 
         $user = $registerUser->handle($data);

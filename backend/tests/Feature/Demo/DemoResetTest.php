@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Profile\UpdateAvatar;
+use App\Actions\Tenancy\UpdateTenantLogo;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Artisan;
@@ -20,6 +21,7 @@ function leaveTestTransaction(): void
 beforeEach(function () {
     Storage::fake(UpdateAvatar::DISK);
     Storage::disk(UpdateAvatar::DISK)->put(UpdateAvatar::DIRECTORY.'/someone.png', 'image');
+    Storage::disk(UpdateTenantLogo::DISK)->put(UpdateTenantLogo::DIRECTORY.'/company.png', 'image');
 });
 
 it('refuses to run when demo mode is off', function () {
@@ -33,7 +35,7 @@ it('refuses to run when demo mode is off', function () {
     Storage::disk(UpdateAvatar::DISK)->assertExists(UpdateAvatar::DIRECTORY.'/someone.png');
 });
 
-it('rebuilds the demo data and deletes uploaded avatars', function () {
+it('rebuilds the demo data and deletes uploaded images', function () {
     config(['app.demo' => true]);
     leaveTestTransaction();
     $user = User::factory()->create(['email' => 'real.person@example.org']);
@@ -49,4 +51,5 @@ it('rebuilds the demo data and deletes uploaded avatars', function () {
     }
 
     Storage::disk(UpdateAvatar::DISK)->assertMissing(UpdateAvatar::DIRECTORY.'/someone.png');
+    Storage::disk(UpdateTenantLogo::DISK)->assertMissing(UpdateTenantLogo::DIRECTORY.'/company.png');
 });

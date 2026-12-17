@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Project created from the [vue-laravel-starter](https://github.com/sameerFront/vue-laravel-starter) v1.0.0 template: Sanctum SPA auth, Arabic/English with RTL, dark mode, profile, activity log, Docker Compose and CI.
 - Multi-tenancy: companies with isolated data, enforced on queries, writes and queued jobs, and covered by cross-tenant tests.
 - Per-company roles (Owner, Accountant, Viewer) and two demo companies.
+- Sign-up creates the user's company. API to list and switch companies, and to edit the name, currency, default tax rate and logo (Owner only).
 
 ### Changed
 - The activity log only shows entries of the current company.

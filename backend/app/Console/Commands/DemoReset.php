@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Actions\Profile\UpdateAvatar;
+use App\Actions\Tenancy\UpdateTenantLogo;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Puts the public demo back in its initial state: fresh database with the demo
- * data, empty cache, no uploaded avatars. Scheduled nightly.
+ * data, empty cache, no uploaded images. Scheduled nightly.
  *
  * Guarded by config('app.demo') so it can never wipe a real installation.
  */
@@ -42,6 +43,8 @@ class DemoReset extends Command
             ]) === self::SUCCESS,
             'Deleting uploaded avatars' => fn (): bool => Storage::disk(UpdateAvatar::DISK)
                 ->deleteDirectory(UpdateAvatar::DIRECTORY),
+            'Deleting uploaded logos' => fn (): bool => Storage::disk(UpdateTenantLogo::DISK)
+                ->deleteDirectory(UpdateTenantLogo::DIRECTORY),
             'Clearing the cache' => fn (): bool => $this->callSilently('cache:clear') === self::SUCCESS,
         ];
 

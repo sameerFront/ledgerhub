@@ -79,6 +79,7 @@ it('logs a logout with the user as causer', function () {
 
 it('logs a login when a newly registered user is signed in', function () {
     $this->fromSpa()->postJson('/api/register', [
+        'company_name' => 'Test Company',
         'name' => 'New Person',
         'email' => 'new@example.com',
         'password' => 'Password123!',

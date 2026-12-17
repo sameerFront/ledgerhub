@@ -27,6 +27,7 @@ it('sends a verification email on registration', function () {
     Notification::fake();
 
     $this->fromSpa()->postJson('/api/register', [
+        'company_name' => 'Test Company',
         'name' => 'Sara',
         'email' => 'sara@example.com',
         'password' => 'password123',

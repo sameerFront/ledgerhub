@@ -35,7 +35,7 @@ The default ports differ from the starter kit's, so both stacks can run at the s
 | http://localhost:8026 | Mailpit (catches all outgoing email) |
 | `localhost:3308` | MySQL (`laravel` / `secret`) |
 
-Demo account: `admin@example.com` / `password`. Demo companies are added before v1.0.0.
+Demo account: `owner@example.com` / `password` (also `accountant@` and `viewer@`). The owner of one demo company is a viewer in the other, so you can see roles change per company.
 
 To change ports or database credentials, copy `.env.example` to `.env` in the project root before the first `up`.
 
@@ -55,7 +55,7 @@ See [docs/architecture.md](docs/architecture.md). Tenancy, money and PDF decisio
 ## Roadmap
 
 - [x] Repo from the starter template, rebranded
-- [ ] Tenancy foundation, with cross-tenant isolation tests first
+- [x] Tenancy foundation, with cross-tenant isolation tests first
 - [ ] Team invitations with per-company roles (Owner, Accountant, Viewer)
 - [ ] Customers and products
 - [ ] Invoices (live totals, tax, discounts) and partial payments

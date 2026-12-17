@@ -34,6 +34,7 @@ flowchart LR
 2. **The SPA bootstraps the session.** It calls `GET /sanctum/csrf-cookie` once (the `XSRF-TOKEN` cookie), then sends JSON requests with `withCredentials` and `X-XSRF-TOKEN`. A 419 (expired CSRF token) is retried once after a new cookie; a 401 clears the auth store and the router sends the user to `/login?redirect=…`.
 3. **Laravel handles the request** in this order:
    - `statefulApi()` starts the session for SPA requests and `SetLocale` negotiates `Accept-Language` (`en`/`ar`).
+   - On company routes, the `tenant` middleware sets the current company (403 if you aren't a member).
    - Policies run as route middleware, so "may you do this at all?" is a 403 before validation runs.
    - Form Requests validate the payload; "is this payload allowed?" is a 422.
    - A single-purpose Action does the work and an API Resource shapes the JSON.
@@ -45,7 +46,8 @@ flowchart LR
 |---|---|
 | `backend/app/Actions/{Auth,Profile}` | One class per use case (`RegisterUser`, `UpdateAvatar`, …) |
 | `backend/app/Http/{Controllers/Api,Requests,Resources,Middleware}` | Thin controllers, validation, JSON shape, locale/SPA middleware |
-| `backend/app/Enums` | `Role`, `Permission`, `ActivityLogName`, `AuthActivityEvent` |
+| `backend/app/Tenancy`, `backend/app/Models/Concerns/BelongsToTenant.php` | Current tenant, query scope, write guard |
+| `backend/app/Enums` | `TenantRole`, `Permission`, `ActivityLogName`, `AuthActivityEvent` |
 | `backend/routes/api/*.php` | One route file per feature, loaded by a glob in `routes/api.php` |
 | `frontend/src/api` | The only HTTP entry point: axios instance, interceptors, typed clients |
 | `frontend/src/router/modules`, `frontend/src/locales/{en,ar}` | One module per feature, so parallel work rarely touches the same file |
@@ -99,16 +101,37 @@ flowchart LR
 - Strings that contain digits must be formatted rather than hard-coded.
 - Libraries without RTL support (ApexCharts' x-axis) need workarounds.
 
-### RBAC with enums
+### Tenancy: shared tables, isolated by a fail-closed scope
 
-**Why:**
-- `App\Enums\Role` and `App\Enums\Permission` are the single source of truth: the seeder, the policies and the tests all use the enums, never string literals. A typo is a compile-time error, not a silent permission hole.
-- The API returns each user's permissions, so the SPA can hide what you can't do (`auth.can(...)`, route `meta.permission`). The server still enforces everything.
-- The global roles (Admin, Manager, User) come from the template. They are replaced by per-company roles (Owner, Accountant, Viewer) when tenancy lands.
+Every company (tenant) shares the same tables; tenant-owned rows carry a `tenant_id`.
+
+**How it works:**
+1. `users.current_tenant_id` remembers the company a user works in. The `tenant` middleware re-checks membership on every request, then sets `CurrentTenant`. Someone who was removed from a company gets a 403 on their next request.
+2. The `BelongsToTenant` trait adds a global scope to every query and fills in `tenant_id` on new rows. The middleware runs before route model binding, so another company's id is a plain **404**: the API doesn't reveal that it exists.
+3. Global scopes don't cover `save()` and `delete()` on a loaded model, so the trait also refuses to write a row of another tenant.
+4. Queued jobs, mails and notifications store the tenant id in their payload. The worker restores it before the job is unserialized.
+
+**It fails closed.** A query without a current tenant throws instead of returning every company's rows. `withoutTenancy()` is the only way around it.
+
+**Tests keep it that way:**
+- An architecture test fails when a table has a `tenant_id` but its model doesn't use the trait, and when app code bypasses the scope in another way.
+- `tests/Datasets/TenantOwnedResources.php` lists every tenant-owned resource. Each one is read, updated and deleted from another company, and must answer 404 and stay unchanged.
+
+**Why not a database per tenant:** migrations, backups and connections would multiply with every customer. Shared tables scale to thousands of small companies on one database.
 
 **Trade-off:**
-- Roles are fixed at build time. Adding a role means a code change and a migration of the seeded permissions, not a settings page.
-- spatie/laravel-permission caches permissions, so seeders must clear that cache between steps.
+- One bug can affect every company, which is why the scope throws and the tests above exist.
+- The query builder (`DB::table()`) and validation rules such as `exists` skip Eloquent scopes, so they must filter by `tenant_id` themselves.
+
+### Per-company roles with enums
+
+**Why:**
+- The same person can be Owner of one company and Viewer in another, so the role is a column on the `tenant_user` pivot, not on the user.
+- `App\Enums\TenantRole` maps Owner, Accountant and Viewer to `App\Enums\Permission` cases. Each permission is a Gate, so routes and policies use Laravel's normal `can:…`. No permission tables, seeding or cache are needed, so the template's spatie/laravel-permission was removed.
+- The API returns the permissions for the current company, so the SPA can hide what you can't do (`auth.can(...)`, route `meta.permission`). The server still enforces everything.
+
+**Trade-off:**
+- Roles are fixed at build time. A custom role per company would need a table.
 
 ### Actions for business logic
 
@@ -135,6 +158,7 @@ flowchart LR
 **Why:**
 - Profile changes (name, email, verification) are logged from an allow-list of attributes, so password hashes and tokens can never leak into the log.
 - Logins, logouts and failed logins go to a separate `auth` log.
+- Entries belong to a company, and only its members with the `activity.view` permission see them. Entries without a company (a failed login, a sign-up) are stored but shown to nobody.
 
 **Trade-off:**
 - The log grows forever. A production app would add pruning (`activitylog:clean`) and possibly move it to its own database.

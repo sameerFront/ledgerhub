@@ -9,7 +9,7 @@ beforeEach(function () {
 });
 
 it('uploads an avatar and returns its public URL', function () {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $response = $this->actingAs($user, 'web')->fromSpa()
         ->postJson('/api/profile/avatar', ['avatar' => UploadedFile::fake()->image('me.jpg', 200, 200)])
@@ -23,7 +23,7 @@ it('uploads an avatar and returns its public URL', function () {
 });
 
 it('replaces the previous avatar and deletes its file', function () {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->postJson('/api/profile/avatar', ['avatar' => UploadedFile::fake()->image('first.png')])
@@ -40,7 +40,7 @@ it('replaces the previous avatar and deletes its file', function () {
 });
 
 it('rejects invalid avatar uploads', function (Closure $file) {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->postJson('/api/profile/avatar', ['avatar' => $file()])
@@ -58,7 +58,7 @@ it('rejects invalid avatar uploads', function (Closure $file) {
 ]);
 
 it('deletes the avatar file and clears the URL', function () {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->postJson('/api/profile/avatar', ['avatar' => UploadedFile::fake()->image('me.jpg')])
@@ -74,7 +74,7 @@ it('deletes the avatar file and clears the URL', function () {
 });
 
 it('succeeds when deleting a non-existent avatar', function () {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->deleteJson('/api/profile/avatar')

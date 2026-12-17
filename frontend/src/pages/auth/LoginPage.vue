@@ -29,9 +29,9 @@ const { values, errors, generalError, processing, submit, clearError, clearError
 const showDemoAccounts = import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === 'true'
 const DEMO_PASSWORD = 'password'
 const demoAccounts = [
-  { role: 'admin', email: 'admin@example.com' },
-  { role: 'manager', email: 'manager@example.com' },
-  { role: 'user', email: 'user@example.com' },
+  { role: 'owner', email: 'owner@example.com' },
+  { role: 'accountant', email: 'accountant@example.com' },
+  { role: 'viewer', email: 'viewer@example.com' },
 ] as const
 
 function fillDemoAccount(email: string): void {

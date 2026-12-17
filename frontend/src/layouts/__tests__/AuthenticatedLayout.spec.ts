@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { fakeAdapter, isCsrfCall, restoreAdapter } from '@/__tests__/helpers/fakeAdapter'
-import { adminUser, makeUser } from '@/__tests__/fixtures/user'
+import { makeUser, ownerUser } from '@/__tests__/fixtures/user'
 import { resetCsrfCookie } from '@/api'
 import { useAuthStore } from '@/stores/auth'
 
@@ -60,7 +60,7 @@ describe('AuthenticatedLayout', () => {
   })
 
   it('shows every item to admins', async () => {
-    useAuthStore().setUser(adminUser())
+    useAuthStore().setUser(ownerUser())
     const { wrapper } = await mountLayout()
 
     for (const key of ['dashboard', 'activity', 'profile']) {

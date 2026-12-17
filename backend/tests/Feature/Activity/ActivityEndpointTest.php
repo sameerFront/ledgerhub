@@ -1,19 +1,21 @@
 <?php
 
+use App\Enums\TenantRole;
+use App\Models\Activity;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Spatie\Activitylog\Models\Activity;
 
 /**
- * Start each test from an empty log (factories log "created" entries).
+ * An Owner with an empty log (factories log "created" entries).
  */
-function freshAdmin(): User
+function freshOwner(): User
 {
-    $admin = User::factory()->admin()->create(['name' => 'Ada Admin']);
-    Activity::query()->delete();
+    $owner = User::factory()->memberOf(Tenant::factory()->create())->create(['name' => 'Ada Owner']);
+    Activity::withoutTenancy()->delete();
 
-    return $admin;
+    return $owner;
 }
 
 function logActivity(string $logName, string $event, ?User $causer = null, ?User $subject = null, ?Carbon $at = null): Activity
@@ -39,26 +41,26 @@ it('rejects guests', function () {
 });
 
 it('forbids users without the activity.view permission', function () {
-    $this->actingAs(User::factory()->regular()->create(), 'web')
+    $this->actingAs(User::factory()->memberOf(Tenant::factory()->create(), TenantRole::Viewer)->create(), 'web')
         ->fromSpa()
         ->getJson('/api/activity')
         ->assertForbidden();
 });
 
-it('is available to admins and managers', function (string $state) {
-    $this->actingAs(User::factory()->{$state}()->create(), 'web')
+it('is available to owners and accountants', function (TenantRole $role) {
+    $this->actingAs(User::factory()->memberOf(Tenant::factory()->create(), $role)->create(), 'web')
         ->fromSpa()
         ->getJson('/api/activity')
         ->assertOk();
-})->with(['admin', 'manager']);
+})->with([TenantRole::Owner, TenantRole::Accountant]);
 
 it('returns activity resources in a paginated collection', function () {
-    $admin = freshAdmin();
+    $owner = freshOwner();
     $subject = User::factory()->create();
-    Activity::query()->delete();
-    $activity = logActivity('users', 'updated', $admin, $subject);
+    Activity::withoutTenancy()->delete();
+    $activity = logActivity('users', 'updated', $owner, $subject);
 
-    $this->actingAs($admin, 'web')
+    $this->actingAs($owner, 'web')
         ->fromSpa()
         ->getJson('/api/activity')
         ->assertOk()
@@ -74,7 +76,7 @@ it('returns activity resources in a paginated collection', function () {
             'description' => 'updated',
             'subject_type' => 'User',
             'subject_id' => $subject->id,
-            'causer' => ['id' => $admin->id, 'name' => 'Ada Admin'],
+            'causer' => ['id' => $owner->id, 'name' => 'Ada Owner'],
             'properties' => ['ip' => '127.0.0.1'],
             'changes' => [],
             'created_at' => $activity->created_at->toIso8601String(),
@@ -83,11 +85,11 @@ it('returns activity resources in a paginated collection', function () {
         ->assertJsonPath('meta.total', 1);
 });
 
-it('returns null causer and subject for anonymous auth entries', function () {
-    $admin = freshAdmin();
-    logActivity('auth', 'login_failed');
+it('returns null causer and subject for anonymous entries of the company', function () {
+    $owner = freshOwner();
+    inTenant($owner->activeTenant(), fn () => logActivity('auth', 'login_failed'));
 
-    $this->actingAs($admin, 'web')
+    $this->actingAs($owner, 'web')
         ->fromSpa()
         ->getJson('/api/activity')
         ->assertOk()
@@ -97,12 +99,12 @@ it('returns null causer and subject for anonymous auth entries', function () {
 });
 
 it('lists the newest entries first', function () {
-    $admin = freshAdmin();
-    $old = logActivity('auth', 'login', $admin, at: now()->subDays(2));
-    $newest = logActivity('auth', 'logout', $admin, at: now());
-    $middle = logActivity('auth', 'login', $admin, at: now()->subDay());
+    $owner = freshOwner();
+    $old = logActivity('auth', 'login', $owner, at: now()->subDays(2));
+    $newest = logActivity('auth', 'logout', $owner, at: now());
+    $middle = logActivity('auth', 'login', $owner, at: now()->subDay());
 
-    $this->actingAs($admin, 'web')
+    $this->actingAs($owner, 'web')
         ->fromSpa()
         ->getJson('/api/activity')
         ->assertOk()
@@ -110,18 +112,18 @@ it('lists the newest entries first', function () {
 });
 
 it('filters by causer, event and log name', function (array $query, array $expectedEvents) {
-    $admin = freshAdmin();
-    $other = User::factory()->create();
-    Activity::query()->delete();
+    $owner = freshOwner();
+    $other = User::factory()->memberOf($owner->activeTenant())->create();
+    Activity::withoutTenancy()->delete();
 
-    logActivity('auth', 'login', $admin, at: now()->subMinutes(4));
-    logActivity('auth', 'logout', $admin, at: now()->subMinutes(3));
+    logActivity('auth', 'login', $owner, at: now()->subMinutes(4));
+    logActivity('auth', 'logout', $owner, at: now()->subMinutes(3));
     logActivity('auth', 'login', $other, at: now()->subMinutes(2));
-    logActivity('users', 'updated', $admin, $other, at: now()->subMinute());
+    logActivity('users', 'updated', $owner, $other, at: now()->subMinute());
 
     $query = array_map(fn ($value) => $value === ':other' ? $other->id : $value, $query);
 
-    $this->actingAs($admin, 'web')
+    $this->actingAs($owner, 'web')
         ->fromSpa()
         ->getJson('/api/activity?'.http_build_query(['filter' => $query]))
         ->assertOk()
@@ -134,12 +136,12 @@ it('filters by causer, event and log name', function (array $query, array $expec
 ]);
 
 it('paginates with a custom page size', function () {
-    $admin = freshAdmin();
+    $owner = freshOwner();
     foreach (range(1, 5) as $i) {
-        logActivity('auth', 'login', $admin, at: now()->subMinutes($i));
+        logActivity('auth', 'login', $owner, at: now()->subMinutes($i));
     }
 
-    $this->actingAs($admin, 'web')
+    $this->actingAs($owner, 'web')
         ->fromSpa()
         ->getJson('/api/activity?per_page=2&page=2')
         ->assertOk()
@@ -151,13 +153,18 @@ it('paginates with a custom page size', function () {
 });
 
 it('validates the query parameters', function (array $query, string $error) {
-    $this->actingAs(freshAdmin(), 'web')
+    if (($query['filter']['causer_id'] ?? null) === ':outsider') {
+        $query['filter']['causer_id'] = User::factory()->create()->id;
+    }
+
+    $this->actingAs(freshOwner(), 'web')
         ->fromSpa()
         ->getJson('/api/activity?'.http_build_query($query))
         ->assertUnprocessable()
         ->assertJsonValidationErrors([$error]);
 })->with([
     'unknown causer' => [['filter' => ['causer_id' => 999999]], 'filter.causer_id'],
+    'causer outside the company' => [['filter' => ['causer_id' => ':outsider']], 'filter.causer_id'],
     'non-integer causer' => [['filter' => ['causer_id' => 'abc']], 'filter.causer_id'],
     'event too long' => [['filter' => ['event' => str_repeat('a', 51)]], 'filter.event'],
     'unknown log name' => [['filter' => ['log_name' => 'billing']], 'filter.log_name'],
@@ -166,9 +173,9 @@ it('validates the query parameters', function (array $query, string $error) {
 ]);
 
 it('runs a constant number of queries regardless of the number of entries', function () {
-    $admin = freshAdmin();
-    $users = User::factory()->count(3)->create();
-    Activity::query()->delete();
+    $owner = freshOwner();
+    $users = User::factory()->count(3)->memberOf($owner->activeTenant())->create();
+    Activity::withoutTenancy()->delete();
 
     $seed = function (int $count) use ($users) {
         foreach (range(1, $count) as $i) {
@@ -176,16 +183,14 @@ it('runs a constant number of queries regardless of the number of entries', func
         }
     };
 
-    $countQueries = function () use ($admin): int {
+    $countQueries = function () use ($owner): int {
         DB::flushQueryLog();
         DB::enableQueryLog();
-        $this->actingAs($admin, 'web')->fromSpa()->getJson('/api/activity?per_page=100')->assertOk();
+        $this->actingAs($owner, 'web')->fromSpa()->getJson('/api/activity?per_page=100')->assertOk();
         DB::disableQueryLog();
 
         return count(DB::getQueryLog());
     };
-
-    $countQueries(); // warm up permission caches
 
     $seed(3);
     $withThree = $countQueries();
@@ -194,4 +199,20 @@ it('runs a constant number of queries regardless of the number of entries', func
     $withFifteen = $countQueries();
 
     expect($withFifteen)->toBe($withThree);
+});
+
+it('never shows entries of another company or without a company', function () {
+    $owner = freshOwner();
+    $outsider = User::factory()->memberOf(Tenant::factory()->create())->create();
+    Activity::withoutTenancy()->delete();
+
+    $visible = logActivity('auth', 'login', $owner);
+    logActivity('auth', 'login', $outsider);
+    logActivity('auth', 'login_failed');
+
+    $this->actingAs($owner, 'web')
+        ->fromSpa()
+        ->getJson('/api/activity')
+        ->assertOk()
+        ->assertJsonPath('data.*.id', [$visible->id]);
 });

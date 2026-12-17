@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\TenantRole;
+use App\Models\Tenant;
 use App\Models\User;
 
 it('issues the CSRF cookie for the SPA', function () {
@@ -13,7 +15,8 @@ it('returns 401 for guests asking for the current user', function () {
 });
 
 it('returns the current user resource', function () {
-    $user = User::factory()->regular()->create();
+    $tenant = Tenant::factory()->create(['currency' => 'IQD', 'tax_rate' => 1500]);
+    $user = User::factory()->memberOf($tenant, TenantRole::Accountant)->create();
 
     $this->actingAs($user, 'web')
         ->fromSpa()
@@ -26,9 +29,26 @@ it('returns the current user resource', function () {
             'email_verified_at' => $user->email_verified_at?->toIso8601String(),
             'avatar_url' => null,
             'created_at' => $user->created_at?->toIso8601String(),
-            'roles' => ['user'],
-            'permissions' => ['dashboard.view'],
+            'current_tenant' => [
+                'id' => $tenant->id,
+                'name' => $tenant->name,
+                'slug' => $tenant->slug,
+                'currency' => 'IQD',
+                'tax_rate' => 1500,
+                'logo_url' => null,
+                'role' => 'accountant',
+            ],
+            'permissions' => ['dashboard.view', 'activity.view'],
         ]]);
+});
+
+it('returns no permissions without a company', function () {
+    $this->actingAs(User::factory()->create(), 'web')
+        ->fromSpa()
+        ->getJson('/api/user')
+        ->assertOk()
+        ->assertJsonPath('data.current_tenant', null)
+        ->assertJsonPath('data.permissions', []);
 });
 
 it('logs out and invalidates the session', function () {

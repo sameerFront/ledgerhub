@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router'
 
-import { adminUser, makeUser } from '@/__tests__/fixtures/user'
+import { makeUser, ownerUser } from '@/__tests__/fixtures/user'
 import { useAuthStore } from '@/stores/auth'
 import { Permission } from '@/types/permissions'
 import type { User } from '@/types/user'
@@ -75,7 +75,7 @@ describe('authGuard', () => {
   })
 
   it('lets users with the permission through', async () => {
-    expect((await navigate('/app/activity', adminUser())).path).toBe('/app/activity')
+    expect((await navigate('/app/activity', ownerUser())).path).toBe('/app/activity')
   })
 
   it('loads the user from the API on the first navigation', async () => {

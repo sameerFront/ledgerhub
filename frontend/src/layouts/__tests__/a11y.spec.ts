@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 
-import { adminUser } from '@/__tests__/fixtures/user'
+import { ownerUser } from '@/__tests__/fixtures/user'
 import { axe } from '@/__tests__/helpers/axe'
 import { makeRouter, navItems, user } from '@/components/layout/__tests__/fixtures'
 import { useAuthStore } from '@/stores/auth'
@@ -75,7 +75,7 @@ describe('DashboardLayout accessibility', () => {
 
 describe('AuthenticatedLayout accessibility', () => {
   it('has no violations around a routed page', async () => {
-    useAuthStore().setUser(adminUser())
+    useAuthStore().setUser(ownerUser())
     const Page = defineComponent({ render: () => h('p', 'Page body') })
     const router = createRouter({
       history: createMemoryHistory(),

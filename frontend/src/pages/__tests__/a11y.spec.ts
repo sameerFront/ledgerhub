@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 
 import { paginated } from '@/__tests__/fixtures/paginated'
-import { adminUser } from '@/__tests__/fixtures/user'
+import { ownerUser } from '@/__tests__/fixtures/user'
 import { axe } from '@/__tests__/helpers/axe'
 import {
   fakeAdapter,
@@ -67,7 +67,7 @@ function api(config: InternalAxiosRequestConfig): FakeReply {
 let wrapper: VueWrapper | undefined
 
 async function open(path: string) {
-  useAuthStore().setUser(adminUser())
+  useAuthStore().setUser(ownerUser())
   fakeAdapter(api)
   const router = createRouter({
     history: createMemoryHistory(),

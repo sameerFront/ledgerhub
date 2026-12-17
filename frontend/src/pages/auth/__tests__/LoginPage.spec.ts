@@ -152,16 +152,16 @@ describe('LoginPage', () => {
     vi.stubEnv('VITE_SHOW_DEMO_ACCOUNTS', 'true')
     const { wrapper } = await mountPage(LoginPage, '/login')
 
-    const manager = wrapper.get('[data-test="demo-manager"]')
-    expect(manager.attributes('aria-label')).toBe('Fill in the Manager demo account')
-    await manager.trigger('click')
+    const accountant = wrapper.get('[data-test="demo-accountant"]')
+    expect(accountant.attributes('aria-label')).toBe('Fill in the Accountant demo account')
+    await accountant.trigger('click')
 
-    expect((wrapper.get('#email').element as HTMLInputElement).value).toBe('manager@example.com')
+    expect((wrapper.get('#email').element as HTMLInputElement).value).toBe('accountant@example.com')
     expect((wrapper.get('#password').element as HTMLInputElement).value).toBe('password')
 
-    await wrapper.get('[data-test="demo-admin"]').trigger('click')
-    expect((wrapper.get('#email').element as HTMLInputElement).value).toBe('admin@example.com')
-    expect(wrapper.find('[data-test="demo-user"]').exists()).toBe(true)
+    await wrapper.get('[data-test="demo-owner"]').trigger('click')
+    expect((wrapper.get('#email').element as HTMLInputElement).value).toBe('owner@example.com')
+    expect(wrapper.find('[data-test="demo-viewer"]').exists()).toBe(true)
   })
 
   it('hides the demo accounts when the flag is off', async () => {

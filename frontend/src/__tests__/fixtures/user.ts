@@ -1,6 +1,21 @@
-import { Permission, Role } from '@/types/permissions'
+import { Permission, TenantRole } from '@/types/permissions'
+import type { Tenant } from '@/types/tenant'
 import type { User } from '@/types/user'
 
+export function makeTenant(overrides: Partial<Tenant> = {}): Tenant {
+  return {
+    id: 1,
+    name: 'Baghdad Trading Co.',
+    slug: 'baghdad-trading-co',
+    currency: 'IQD',
+    tax_rate: 0,
+    logo_url: null,
+    role: TenantRole.Viewer,
+    ...overrides,
+  }
+}
+
+/** A Viewer of one company. */
 export function makeUser(overrides: Partial<User> = {}): User {
   return {
     id: 1,
@@ -9,16 +24,16 @@ export function makeUser(overrides: Partial<User> = {}): User {
     email_verified_at: '2026-01-01T00:00:00+00:00',
     avatar_url: null,
     created_at: '2026-01-01T00:00:00+00:00',
-    roles: [Role.User],
+    current_tenant: makeTenant(),
     permissions: [Permission.DashboardView],
     ...overrides,
   }
 }
 
-export const adminUser = (): User =>
+export const ownerUser = (): User =>
   makeUser({
     id: 2,
-    name: 'Admin User',
-    roles: [Role.Admin],
+    name: 'Omar Hassan',
+    current_tenant: makeTenant({ role: TenantRole.Owner }),
     permissions: Object.values(Permission),
   })

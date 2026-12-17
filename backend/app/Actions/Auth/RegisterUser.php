@@ -18,7 +18,7 @@ class RegisterUser
             'password' => $data['password'],
         ]);
 
-        // Other modules (default role, verification email) hook into this event.
+        // The verification email hooks into this event.
         event(new Registered($user));
 
         return $user;

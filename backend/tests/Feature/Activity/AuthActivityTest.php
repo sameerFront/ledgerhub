@@ -3,16 +3,16 @@
 use App\Listeners\LogFailedLogin;
 use App\Listeners\LogLogout;
 use App\Listeners\LogSuccessfulLogin;
+use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Event;
-use Spatie\Activitylog\Models\Activity;
 
 function authActivity(string $event): ?Activity
 {
-    return Activity::query()->where('log_name', 'auth')->where('event', $event)->latest('id')->first();
+    return Activity::withoutTenancy()->where('log_name', 'auth')->where('event', $event)->latest('id')->first();
 }
 
 it('auto-discovers the auth activity listeners', function () {

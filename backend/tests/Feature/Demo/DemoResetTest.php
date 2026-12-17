@@ -45,7 +45,7 @@ it('rebuilds the demo data and deletes uploaded avatars', function () {
         ->and(User::withTrashed()->count())->toBe(count(DatabaseSeeder::DEMO_USERS));
 
     foreach (DatabaseSeeder::DEMO_USERS as $demo) {
-        expect(User::query()->where('email', $demo['email'])->sole()->hasRole($demo['role']->value))->toBeTrue();
+        expect(User::query()->where('email', $demo['email'])->sole()->activeTenant())->not->toBeNull();
     }
 
     Storage::disk(UpdateAvatar::DISK)->assertMissing(UpdateAvatar::DIRECTORY.'/someone.png');

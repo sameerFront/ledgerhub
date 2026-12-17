@@ -7,7 +7,7 @@ const profile: MessageSchema['profile'] = {
     description: 'حدّث اسمك وبريدك الإلكتروني.',
     name: 'الاسم الكامل',
     email: 'البريد الإلكتروني',
-    roles: 'الأدوار',
+    role: 'الدور في الشركة الحالية',
     memberSince: 'عضو منذ {date}',
     emailChangeNote: 'سنرسل رابط تأكيد إلى العنوان الجديد، وعليك تأكيده قبل المتابعة.',
     save: 'حفظ التغييرات',

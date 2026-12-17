@@ -1,5 +1,5 @@
 /**
- * Mirrors the backend enums (App\Enums\Permission, App\Enums\Role).
+ * Mirrors the backend enums (App\Enums\Permission, App\Enums\TenantRole).
  * The API is the source of truth: these only give the UI type-safe names.
  */
 export const Permission = {
@@ -9,10 +9,11 @@ export const Permission = {
 
 export type PermissionName = (typeof Permission)[keyof typeof Permission]
 
-export const Role = {
-  Admin: 'admin',
-  Manager: 'manager',
-  User: 'user',
+/** Roles are per company: the same user can be Owner of one and Viewer in another. */
+export const TenantRole = {
+  Owner: 'owner',
+  Accountant: 'accountant',
+  Viewer: 'viewer',
 } as const
 
-export type RoleName = (typeof Role)[keyof typeof Role]
+export type TenantRoleName = (typeof TenantRole)[keyof typeof TenantRole]

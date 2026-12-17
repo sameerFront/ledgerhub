@@ -94,16 +94,12 @@ async function onSubmit(): Promise<void> {
           class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
           data-test="profile-meta"
         >
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="sr-only">{{ t('profile.info.roles') }}</span>
-            <Badge
-              v-for="role in auth.user?.roles ?? []"
-              :key="role"
-              variant="secondary"
-              data-test="role-badge"
-            >
-              {{ t(`roles.${role}`) }}
+          <div v-if="auth.user?.current_tenant" class="flex flex-wrap items-center gap-1.5">
+            <span class="sr-only">{{ t('profile.info.role') }}</span>
+            <Badge variant="secondary" data-test="role-badge">
+              {{ t(`roles.${auth.user.current_tenant.role}`) }}
             </Badge>
+            <bdi>{{ auth.user.current_tenant.name }}</bdi>
           </div>
           <p v-if="memberSince" class="flex items-center gap-1.5" data-test="member-since">
             <CalendarIcon class="size-4" aria-hidden="true" />

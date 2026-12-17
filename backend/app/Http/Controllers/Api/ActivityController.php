@@ -5,15 +5,15 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Activity\IndexActivityRequest;
 use App\Http\Resources\ActivityResource;
+use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Spatie\Activitylog\Models\Activity;
 
 class ActivityController extends Controller
 {
     /**
-     * Paginated audit log, newest first.
+     * Paginated audit log of the current company, newest first.
      */
     public function __invoke(IndexActivityRequest $request): AnonymousResourceCollection
     {

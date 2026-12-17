@@ -6,7 +6,7 @@ const profile = {
     description: 'Update your name and email address.',
     name: 'Full name',
     email: 'Email',
-    roles: 'Roles',
+    role: 'Role in the current company',
     memberSince: 'Member since {date}',
     // Shown under the email field once it differs from the saved address.
     emailChangeNote:

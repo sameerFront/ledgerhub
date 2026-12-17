@@ -12,15 +12,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserResource extends JsonResource
 {
     /**
-     * Relations read by toArray(); eager-load them to avoid N+1 queries in collections.
-     */
-    public const RELATIONS = ['roles.permissions', 'permissions'];
-
-    /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $tenant = $this->activeTenant();
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -28,8 +25,9 @@ class UserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'avatar_url' => $this->avatar_url,
             'created_at' => $this->created_at?->toIso8601String(),
-            'roles' => $this->getRoleNames()->values(),
-            'permissions' => $this->getAllPermissions()->pluck('name')->sort()->values(),
+            'current_tenant' => $tenant ? TenantResource::make($tenant) : null,
+            // What the user may do in the current company.
+            'permissions' => $tenant?->membership?->role->permissions() ?? [],
         ];
     }
 }

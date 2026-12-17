@@ -2,7 +2,7 @@
 
 namespace Tests;
 
-use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -12,12 +12,16 @@ abstract class TestCase extends BaseTestCase
      */
     protected const SPA_ORIGIN = 'http://localhost';
 
-    /**
-     * Seed roles and permissions whenever a test refreshes the database.
-     */
-    protected bool $seed = true;
+    public function createApplication(): Application
+    {
+        /** @var Application $app */
+        $app = parent::createApplication();
 
-    protected string $seeder = RolesAndPermissionsSeeder::class;
+        // Tables for tests/Fixtures/Models, created together with the real schema.
+        $app->make('migrator')->path(__DIR__.'/Fixtures/migrations');
+
+        return $app;
+    }
 
     protected function setUp(): void
     {

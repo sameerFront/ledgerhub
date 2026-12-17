@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Project created from the [vue-laravel-starter](https://github.com/sameerFront/vue-laravel-starter) v1.0.0 template: Sanctum SPA auth, Arabic/English with RTL, dark mode, profile, activity log, Docker Compose and CI.
+- Multi-tenancy: companies with isolated data, enforced on queries, writes and queued jobs, and covered by cross-tenant tests.
+- Per-company roles (Owner, Accountant, Viewer) and two demo companies.
 
 ### Changed
+- The activity log only shows entries of the current company.
 - Renamed to LedgerHub. Default ports are now 8081 (app), 8026 (Mailpit) and 3308 (MySQL), so it can run next to the starter.
 
 ### Removed
+- spatie/laravel-permission: the role is a column on the company membership.
 - The starter's global users admin, user-signup dashboard stats and bulk demo users. Per-company team management, an invoicing dashboard and demo companies replace them.

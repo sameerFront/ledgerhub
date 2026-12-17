@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Activity;
 
 use App\Enums\ActivityLogName;
+use App\Tenancy\CurrentTenant;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,11 +21,11 @@ class IndexActivityRequest extends FormRequest
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(CurrentTenant $currentTenant): array
     {
         return [
             'filter' => ['sometimes', 'array'],
-            'filter.causer_id' => ['sometimes', 'integer', Rule::exists('users', 'id')],
+            'filter.causer_id' => ['sometimes', 'integer', Rule::exists('tenant_user', 'user_id')->where('tenant_id', $currentTenant->getOrFail()->id)],
             'filter.event' => ['sometimes', 'string', 'max:50'],
             'filter.log_name' => ['sometimes', Rule::enum(ActivityLogName::class)],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],

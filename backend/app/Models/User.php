@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
-use App\Enums\Role;
+use App\Enums\Permission;
+use App\Enums\TenantRole;
 use App\Notifications\Auth\QueuedResetPassword;
 use App\Notifications\Auth\QueuedVerifyEmail;
+use App\Tenancy\CurrentTenant;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -19,7 +23,6 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
-use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Users are soft deleted: the row (and its audit trail) is kept, while the
@@ -31,8 +34,10 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property int|null $current_tenant_id
  * @property string|null $avatar_path
  * @property-read string|null $avatar_url
+ * @property-read Collection<int, Tenant> $tenants
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -42,7 +47,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, LogsActivity, Notifiable, SoftDeletes;
+    use HasFactory, LogsActivity, Notifiable, SoftDeletes;
 
     /**
      * Auth emails go through the queue so requests don't wait on the mail server.
@@ -62,17 +67,53 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->notify((new QueuedResetPassword($token))->locale(App::getLocale()));
     }
 
-    public function isAdmin(): bool
+    /**
+     * Companies the user belongs to, each with its `membership` (role).
+     *
+     * @return BelongsToMany<Tenant, $this, Membership, 'membership'>
+     */
+    public function tenants(): BelongsToMany
     {
-        return $this->hasRole(Role::Admin->value);
+        return $this->belongsToMany(Tenant::class)
+            ->using(Membership::class)
+            ->as('membership')
+            ->withPivot('role')
+            ->withTimestamps();
     }
 
     /**
-     * Whether this user is the only remaining (non-deleted) administrator.
+     * The company the user is working in, or null when none was chosen or they
+     * are no longer a member of it: current_tenant_id alone proves nothing.
      */
-    public function isLastAdmin(): bool
+    public function activeTenant(): ?Tenant
     {
-        return $this->isAdmin() && self::role(Role::Admin->value)->count() === 1;
+        return $this->tenants->firstWhere('id', $this->current_tenant_id);
+    }
+
+    /**
+     * Callers must check membership first (or have just created it).
+     */
+    public function switchTo(Tenant $tenant): void
+    {
+        $this->current_tenant_id = $tenant->id;
+        $this->save();
+        $this->unsetRelation('tenants');
+    }
+
+    public function roleIn(Tenant $tenant): ?TenantRole
+    {
+        return $this->tenants->firstWhere('id', $tenant->id)?->membership?->role;
+    }
+
+    /**
+     * Whether the user's role in the current tenant grants the permission.
+     * Backs the Gate, so `can:…` middleware and policies can rely on it.
+     */
+    public function hasPermission(Permission $permission): bool
+    {
+        $tenant = app(CurrentTenant::class)->get();
+
+        return $tenant !== null && ($this->roleIn($tenant)?->allows($permission) ?? false);
     }
 
     /**

@@ -12,7 +12,7 @@ $payload = fn (array $overrides = []) => [
 ];
 
 it('rejects a wrong current password', function () use ($payload) {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->putJson('/api/profile/password', $payload(['current_password' => 'wrong-password']))
@@ -23,7 +23,7 @@ it('rejects a wrong current password', function () use ($payload) {
 });
 
 it('rejects a mismatched confirmation', function () use ($payload) {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->putJson('/api/profile/password', $payload(['password_confirmation' => 'something-else']))
@@ -32,7 +32,7 @@ it('rejects a mismatched confirmation', function () use ($payload) {
 });
 
 it('updates the password and keeps the current session signed in', function () use ($payload) {
-    $user = User::factory()->regular()->create(['remember_token' => 'old-remember-token']);
+    $user = User::factory()->create(['remember_token' => 'old-remember-token']);
 
     // Prime the session so Sanctum's AuthenticateSession stores the password hash.
     $this->actingAs($user, 'web')->fromSpa()->getJson('/api/user')->assertOk();
@@ -48,7 +48,7 @@ it('updates the password and keeps the current session signed in', function () u
 });
 
 it('signs out other sessions that still carry the old password hash', function () use ($payload) {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
     $oldHash = Auth::guard('web')->hashPasswordForCookie($user->password);
 
     $this->actingAs($user, 'web')->fromSpa()

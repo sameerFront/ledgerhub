@@ -45,7 +45,22 @@ class LoginUser
         /** @var User $user */
         $user = Auth::guard('web')->user();
 
+        $this->ensureActiveTenant($user);
+
         return $user;
+    }
+
+    /**
+     * Start in the first company when none is selected, or when the user was
+     * removed from the selected one.
+     */
+    private function ensureActiveTenant(User $user): void
+    {
+        $first = $user->tenants->first();
+
+        if ($user->activeTenant() === null && $first !== null) {
+            $user->switchTo($first);
+        }
     }
 
     private function throttleKey(string $email, string $ip): string

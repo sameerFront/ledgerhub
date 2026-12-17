@@ -1,12 +1,12 @@
 <?php
 
+use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
-use Spatie\Activitylog\Models\Activity;
 
 function userActivities(User $user): Collection
 {
-    return Activity::query()
+    return Activity::withoutTenancy()
         ->where('log_name', 'users')
         ->where('subject_type', $user->getMorphClass())
         ->where('subject_id', $user->id)
@@ -62,11 +62,11 @@ it('logs the deletion of a user', function () {
 });
 
 it('records the authenticated user as causer of a change', function () {
-    $admin = User::factory()->admin()->create();
+    $editor = User::factory()->create();
     $user = User::factory()->create();
 
-    $this->actingAs($admin, 'web');
+    $this->actingAs($editor, 'web');
     $user->update(['name' => 'Renamed']);
 
-    expect(userActivities($user)->last()->causer_id)->toBe($admin->id);
+    expect(userActivities($user)->last()->causer_id)->toBe($editor->id);
 });

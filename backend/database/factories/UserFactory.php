@@ -2,7 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\Role;
+use App\Enums\TenantRole;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -45,25 +46,13 @@ class UserFactory extends Factory
     }
 
     /**
-     * Give the user a role (roles must be seeded, see RolesAndPermissionsSeeder).
+     * Make the user a member of the company and have them work in it.
      */
-    public function role(Role $role): static
+    public function memberOf(Tenant $tenant, TenantRole $role = TenantRole::Owner): static
     {
-        return $this->afterCreating(fn (User $user) => $user->assignRole($role->value));
-    }
-
-    public function admin(): static
-    {
-        return $this->role(Role::Admin);
-    }
-
-    public function manager(): static
-    {
-        return $this->role(Role::Manager);
-    }
-
-    public function regular(): static
-    {
-        return $this->role(Role::User);
+        return $this->afterCreating(function (User $user) use ($tenant, $role): void {
+            $user->tenants()->attach($tenant, ['role' => $role]);
+            $user->switchTo($tenant);
+        });
     }
 }

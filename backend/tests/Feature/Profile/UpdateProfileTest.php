@@ -18,7 +18,7 @@ it('returns 401 for guests on every profile endpoint', function (string $method,
 ]);
 
 it('updates the name and returns the user resource', function () {
-    $user = User::factory()->regular()->create(['name' => 'Old Name']);
+    $user = User::factory()->create(['name' => 'Old Name']);
 
     $this->actingAs($user, 'web')->fromSpa()
         ->putJson('/api/profile', ['name' => 'New Name', 'email' => $user->email])
@@ -30,7 +30,7 @@ it('updates the name and returns the user resource', function () {
 });
 
 it('clears verification and sends a verification email when the email changes', function () {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->putJson('/api/profile', ['name' => $user->name, 'email' => 'new@example.com'])
@@ -46,7 +46,7 @@ it('clears verification and sends a verification email when the email changes', 
 });
 
 it('keeps verification and sends nothing when the email is unchanged', function () {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->putJson('/api/profile', ['name' => 'Another Name', 'email' => $user->email])
@@ -59,7 +59,7 @@ it('keeps verification and sends nothing when the email is unchanged', function 
 
 it('rejects an email that belongs to another user', function () {
     User::factory()->create(['email' => 'taken@example.com']);
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->putJson('/api/profile', ['name' => $user->name, 'email' => 'taken@example.com'])
@@ -70,7 +70,7 @@ it('rejects an email that belongs to another user', function () {
 });
 
 it('validates the name and email', function (array $payload, string $field) {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->putJson('/api/profile', [...['name' => 'Valid', 'email' => 'valid@example.com'], ...$payload])
@@ -84,7 +84,7 @@ it('validates the name and email', function (array $payload, string $field) {
 ]);
 
 it('returns Arabic validation messages when Accept-Language is ar', function () {
-    $user = User::factory()->regular()->create();
+    $user = User::factory()->create();
 
     $this->actingAs($user, 'web')->fromSpa()
         ->putJson('/api/profile', ['name' => '', 'email' => $user->email], ['Accept-Language' => 'ar'])

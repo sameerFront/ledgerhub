@@ -109,6 +109,7 @@ async function onSubmit(): Promise<void> {
             v-model="values.name"
             name="name"
             autocomplete="organization"
+            dir="auto"
             required
             :aria-invalid="field.invalid"
             :aria-describedby="field.describedBy"
@@ -154,8 +155,6 @@ async function onSubmit(): Promise<void> {
               name="tax_rate"
               inputmode="decimal"
               autocomplete="off"
-              dir="ltr"
-              class="text-start"
               required
               :aria-invalid="field.invalid"
               :aria-describedby="field.describedBy"

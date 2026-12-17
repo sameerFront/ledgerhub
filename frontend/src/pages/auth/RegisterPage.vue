@@ -90,6 +90,7 @@ async function onSubmit(): Promise<void> {
             v-model="values.company_name"
             name="company_name"
             autocomplete="organization"
+            dir="auto"
             required
             :aria-invalid="field.invalid"
             :aria-describedby="field.describedBy"

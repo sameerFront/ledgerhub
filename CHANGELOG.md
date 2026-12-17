@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The activity log only shows entries of the current company.
 - Renamed to LedgerHub. Default ports are now 8081 (app), 8026 (Mailpit) and 3308 (MySQL), so it can run next to the starter.
 
+### Security
+- Updated Laravel, Symfony, Guzzle and the npm dependencies; `composer audit` and `npm audit` report no known vulnerabilities.
+
 ### Removed
+- The shadcn-vue CLI package: the CSS the app used from it is in `frontend/src/assets/shadcn-variants.css`.
 - spatie/laravel-permission: the role is a column on the company membership.
 - The starter's global users admin, user-signup dashboard stats and bulk demo users. Per-company team management, an invoicing dashboard and demo companies replace them.

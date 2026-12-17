@@ -36,12 +36,6 @@ export default defineConfig(({ mode }) => {
       // chunk that grows past it (the main entry is ~310 kB today).
       chunkSizeWarningLimit: 700,
     },
-    optimizeDeps: {
-      // Scan from the app entry only. By default Vite crawls every HTML file in
-      // the project, so a host `npm run test:coverage` (hundreds of report pages
-      // in coverage/) stalls the first dev-server start inside Docker.
-      entries: ['index.html'],
-    },
     server: {
       host: '0.0.0.0',
       port: 5173,
@@ -54,10 +48,7 @@ export default defineConfig(({ mode }) => {
       // Behind nginx the browser talks to the public port, not 5173.
       hmr: env.VITE_HMR_CLIENT_PORT ? { clientPort: Number(env.VITE_HMR_CLIENT_PORT) } : undefined,
       // Bind-mounted sources on Windows/macOS don't emit file events inside Docker.
-      watch: {
-        ignored: ['**/coverage/**', '**/dist/**'],
-        ...(env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : {}),
-      },
+      watch: env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
       proxy,
     },
   }
